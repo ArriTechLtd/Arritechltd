@@ -84,6 +84,6 @@ pm2 save >/dev/null
 echo "$SHA" > "$BASE/deploy/DEPLOYED"
 
 # Keep the newest releases.
-ls -1dt "$BASE"/releases/*/ | tail -n +$((KEEP + 1)) | sed 's#/$##' | grep -vxF "$REL" | xargs -r rm -rf
+ls -1dt "$BASE"/releases/*/ | tail -n +$((KEEP + 1)) | sed 's#/$##' | { grep -vxF "$REL" || true; } | xargs -r rm -rf
 cmp -s "$APP/deploy/deploy.sh" "$0" || log "note: deploy/deploy.sh in the repo differs from this copy"
 log "live: $SHA on port $PORT"
