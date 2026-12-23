@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { services } from '../../data/site';
+const service = services.find((s) => s.slug === Astro.params.slug);
+if (!service) return Astro.rewrite('/404');
+---
+<Base title={`${service.name} | Arri Tech Ltd`} description={service.detail}>
+  <PageHead title={service.name} intro={service.summary} />
+  <section class="wrap"><p class="max-w-2xl leading-7 text-slate-700">{service.detail}</p><p class="mt-8"><a class="link" href="/services">All services</a></p></section>
+</Base>

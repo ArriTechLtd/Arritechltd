@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import body from '../content/legal/privacy-policy.html?raw';
+---
+<Base title="Arri Tech Ltd Privacy Policy | Data Protection & User Rights" description="Read the official Privacy Policy for Arri Tech Ltd. Learn how we collect, use, and protect your personal data across our digital platforms and brands.">
+  <PageHead title="Privacy Policy" />
+  <section class="wrap"><div class="legal" set:html={body} /></section>
+</Base>

@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import BrandList from '../components/BrandList.astro';
+import ServiceList from '../components/ServiceList.astro';
+import ContactDetails from '../components/ContactDetails.astro';
+---
+<Base title="Arri Tech Ltd | Digital platforms for homes, trades and drivers" description="Arri Tech Ltd is a London technology company that builds and runs its own digital platforms: Urban Gaffa, Pure Lavish, iFixxer and Vroomi.">
+  <section class="wrap py-16 sm:py-24">
+    <h1 class="max-w-4xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">We build and run digital platforms people use in everyday life.</h1>
+    <p class="mt-6 max-w-2xl text-lg leading-8 text-slate-600">Arri Tech Ltd is a technology company based in Southall, London. We design, develop and operate our own brands across home services, retail and driver training in the UK.</p>
+    <a href="#platforms" class="mt-8 inline-block rounded-md bg-brand-primary px-5 py-3 font-semibold text-brand-secondary hover:bg-brand-secondary hover:text-white">See our platforms</a>
+  </section>
+  <section id="platforms" class="wrap py-10" aria-labelledby="platforms-title">
+    <h2 id="platforms-title" class="mb-8 text-3xl font-semibold tracking-tight">Our platforms</h2>
+    <BrandList />
+  </section>
+  <section class="wrap py-14" aria-labelledby="work-title">
+    <h2 id="work-title" class="mb-8 text-3xl font-semibold tracking-tight">What we do</h2>
+    <ServiceList />
+  </section>
+  <section id="contact" class="wrap py-10" aria-labelledby="contact-title">
+    <h2 id="contact-title" class="mb-8 text-3xl font-semibold tracking-tight">Contact</h2>
+    <ContactDetails />
+  </section>
+</Base>

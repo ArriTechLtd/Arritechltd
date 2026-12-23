@@ -1,3 +1,0 @@
--- AlterTable
-ALTER TABLE `adminuser` ADD COLUMN `ip` VARCHAR(191) NULL,
-    ADD COLUMN `otp` VARCHAR(191) NULL;

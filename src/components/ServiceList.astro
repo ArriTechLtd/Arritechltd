@@ -1,0 +1,11 @@
+---
+import { services } from '../data/site';
+---
+<ul class="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+  {services.map((s) => (
+    <li class="border-t-2 border-brand-primary pt-4">
+      <h3 class="font-semibold"><a class="hover:text-brand-ink" href={`/services/${s.slug}`}>{s.name}</a></h3>
+      <p class="mt-2 leading-7 text-slate-700">{s.summary}</p>
+    </li>
+  ))}
+</ul>

@@ -1,0 +1,80 @@
+---
+import '../styles/global.css';
+import { site, brands } from '../data/site';
+
+interface Props { title: string; description: string; noindex?: boolean }
+const { title, description, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const image = `${site.url}/brand/og.png`;
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${site.url}/#organization`,
+  name: site.name,
+  url: `${site.url}/`,
+  logo: `${site.url}/brand/logo.png`,
+  email: site.email,
+  telephone: '+447555660282',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    addressLocality: site.address.town,
+    addressRegion: site.address.region,
+    postalCode: site.address.postcode,
+    addressCountry: site.address.country,
+  },
+  brand: brands.map((b) => ({ '@type': 'Brand', name: b.name, url: b.url })),
+};
+const nav = [['About', '/about'], ['Services', '/services'], ['Brands', '/brands'], ['Contact', '/contact']];
+if (noindex) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <meta name="theme-color" content="#05091d" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Arri Tech Ltd logo" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(organization)} />
+  </head>
+  <body class="flex min-h-screen flex-col bg-white font-sans text-brand-secondary antialiased">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-white focus:p-3">Skip to content</a>
+    <header class="border-b border-slate-200">
+      <div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-4">
+        <a href="/" aria-label="Arri Tech Ltd home"><img src="/brand/logo.png" alt="Arri Tech Ltd" width="480" height="235" class="h-12 w-auto" /></a>
+        <nav aria-label="Main">
+          <ul class="flex flex-wrap gap-x-6 gap-y-1 text-sm font-medium">
+            {nav.map(([label, href]) => (
+              <li><a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined} class="inline-block py-2 hover:text-brand-ink aria-[current=page]:text-brand-ink">{label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="flex-1"><slot /></main>
+    <footer class="mt-20 bg-brand-secondary text-sm text-slate-300">
+      <div class="wrap flex flex-wrap justify-between gap-6 py-10">
+        <p>&copy; {new Date().getFullYear()} {site.name}<br />{site.address.street}, {site.address.town}, {site.address.region}, {site.address.postcode}</p>
+        <ul class="flex flex-wrap gap-x-6 gap-y-2">
+          <li><a class="hover:text-white" href="/privacy-policy">Privacy policy</a></li>
+          <li><a class="hover:text-white" href="/terms-and-condition">Terms and conditions</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

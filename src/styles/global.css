@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-brand-primary: #f06a2f;
+  --color-brand-secondary: #05091d;
+  --color-brand-accent: #2b4dff;
+  /* Darker orange: readable as text on white. */
+  --color-brand-ink: #b8430f;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  :focus-visible { outline: 3px solid var(--color-brand-accent); outline-offset: 3px; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .link { @apply font-medium text-brand-ink underline underline-offset-4 hover:text-brand-secondary; }
+  .legal { @apply max-w-3xl leading-7 text-slate-700; }
+  .legal h2 { @apply mt-10 mb-3 text-xl font-semibold text-brand-secondary; }
+  .legal p { @apply my-4; }
+  .legal ul { @apply my-3 list-disc space-y-2 pl-6; }
+}
