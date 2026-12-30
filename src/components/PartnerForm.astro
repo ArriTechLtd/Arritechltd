@@ -1,9 +1,11 @@
 ---
-// There is no mail server behind this form: it opens the visitor's own email app with the message ready.
+// Sent by /contact/send to the admin at arritechltd.co.uk. Works without JavaScript too.
+import { limits } from '../lib/enquiry';
 import { site } from '../data/site';
 interface Props { title?: string }
 const { title = 'Write to us' } = Astro.props;
 const a = site.address;
+const sent = Astro.url.searchParams.get('sent') === '1';
 ---
 <section id="contact" class="formwrap" data-n="day">
   <div>
@@ -17,25 +19,51 @@ const a = site.address;
     </address>
   </div>
   <div class="sheet">
-    <form action={`mailto:${site.email}`} method="post" enctype="text/plain" data-email={site.email}>
-      <div><label for="f-name">Your name</label><input id="f-name" name="Name" autocomplete="name" required /></div>
-      <div><label for="f-co">Company</label><input id="f-co" name="Company" autocomplete="organization" /></div>
-      <div class="wide"><label for="f-msg">What would you like to talk about?</label><textarea id="f-msg" name="Message" rows="5" maxlength="1500" required></textarea></div>
+    <div class="sent" tabindex="-1" hidden={!sent}>
+      <h3>Thank you. We have your message.</h3>
+      <p>We reply to the email address you gave us.</p>
+    </div>
+    <form action="/contact/send" method="post" hidden={sent}>
+      <input type="hidden" name="form" value={crypto.randomUUID()} />
+      <input type="hidden" name="opened" value={Date.now()} />
+      <div class="hp" aria-hidden="true"><label for="f-extra">Leave this empty</label><input id="f-extra" name="extra" tabindex="-1" autocomplete="off" /></div>
+      <div><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" maxlength={limits.name} required /></div>
+      <div><label for="f-co">Company (optional)</label><input id="f-co" name="company" autocomplete="organization" maxlength={limits.company} /></div>
+      <div class="wide"><label for="f-email">Your email</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength={limits.email} required /></div>
+      <div class="wide"><label for="f-msg">What would you like to talk about?</label><textarea id="f-msg" name="message" rows="5" maxlength={limits.message} required></textarea></div>
       <div class="wide">
-        <button class="btn dark" type="submit">Continue in your email app</button>
-        <p class="hint" role="status">Your email app opens with the message ready, and you press send there.</p>
+        <button class="btn dark" type="submit">Send message</button>
+        <p class="hint" role="status"></p>
+        <p class="hint">We keep your message so we can reply. See our <a href="/privacy-policy">privacy policy</a>.</p>
       </div>
     </form>
   </div>
 </section>
 <script>
-  document.querySelector<HTMLFormElement>('.sheet form')?.addEventListener('submit', (e) => {
+  const form = document.querySelector<HTMLFormElement>('.sheet form');
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const form = e.currentTarget as HTMLFormElement;
-    const v = (n: string) => String(new FormData(form).get(n) ?? '').trim();
-    const from = [v('Name'), v('Company')].filter(Boolean).join(', ');
-    const q = `subject=${encodeURIComponent(`Message from ${from}`)}&body=${encodeURIComponent(`${v('Message')}\r\n\r\n${from}`)}`;
-    location.href = `mailto:${form.dataset.email}?${q}`;
-    form.querySelector('.hint')!.textContent = `If your email app did not open, write to ${form.dataset.email}.`;
+    const button = form.querySelector('button')!, hint = form.querySelector('[role=status]')!;
+    if (button.disabled) return;
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    hint.textContent = '';
+    let error = 'Your message was not sent. Please check your connection and try again.';
+    try {
+      const body = new URLSearchParams([...new FormData(form)].map(([k, v]) => [k, String(v)]));
+      const res = await fetch(form.action, { method: 'POST', body, headers: { accept: 'application/json' } });
+      const result = await res.json();
+      if (result.ok) {
+        const done = document.querySelector<HTMLElement>('.sheet .sent')!;
+        form.hidden = true;
+        done.hidden = false;
+        done.focus();
+        return;
+      }
+      error = result.error || error;
+    } catch { /* The words above say what to do. */ }
+    hint.textContent = error;
+    button.disabled = false;
+    button.textContent = 'Send message';
   });
 </script>

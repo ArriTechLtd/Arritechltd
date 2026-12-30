@@ -7,6 +7,8 @@ export default defineConfig({
   output: 'server',
   trailingSlash: 'never',
   adapter: node({ mode: 'standalone' }),
+  // The only POST is /contact/send, which checks the origin itself: behind the web server Astro cannot see the public address.
+  security: { checkOrigin: false },
   devToolbar: { enabled: false },
   vite: {
     plugins: [tailwindcss()],
