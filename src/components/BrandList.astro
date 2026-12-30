@@ -1,7 +1,0 @@
----
-import BrandCard from './BrandCard.astro';
-import { brands } from '../data/site';
----
-<ul class="cards">
-  {brands.map((b) => <li><BrandCard brand={b} href={b.page ? `/brands/${b.page.slug}` : b.url} /></li>)}
-</ul>

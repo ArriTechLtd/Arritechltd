@@ -1,0 +1,21 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import Arrow from './Arrow.astro';
+import NewTab from './NewTab.astro';
+import type { Brand } from '../data/site';
+interface Props { brand: Brand }
+const { brand: b } = Astro.props;
+---
+<article class="brow">
+  <img class="ph" src={`/brand/photos/${b.card.photo}-800.webp`} srcset={`/brand/photos/${b.card.photo}-480.webp 480w, /brand/photos/${b.card.photo}-800.webp 800w`} sizes="(max-width: 860px) 92vw, 560px" width="800" height="1200" alt={b.card.alt} loading="lazy" decoding="async" />
+  <div>
+    <h2><BrandLogo brand={b} /></h2>
+    <p class="kind">{b.tagline}</p>
+    <p class="sum">{b.summary}</p>
+    <ul class="ticks">{b.points.map((x) => <li>{x}</li>)}</ul>
+    {(b.page || b.url) && <p class="acts">
+      {b.page && <a class="btn dark" href={`/brands/${b.page.slug}`}>About {b.name} <Arrow /></a>}
+      {b.url && <a class:list={['btn', b.page ? 'line' : 'dark']} href={b.url} target="_blank" rel="noopener">Visit {b.name} <NewTab /></a>}
+    </p>}
+  </div>
+</article>

@@ -1,0 +1,6 @@
+---
+interface Props { items: string[][]; numbered?: boolean }
+const { items, numbered = false } = Astro.props;
+const Tag = numbered ? 'ol' : 'ul';
+---
+<Tag class="points">{items.map(([name, text], i) => <li>{numbered && <span class="n" aria-hidden="true">{i + 1}</span>}<h3>{name}</h3><p>{text}</p></li>)}</Tag>

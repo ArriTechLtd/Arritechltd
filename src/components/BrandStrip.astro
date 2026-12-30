@@ -1,0 +1,12 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import { brands, type Brand } from '../data/site';
+interface Props { list?: Brand[] }
+const { list = brands } = Astro.props;
+---
+<ul class="strip">
+  {list.map((b) => {
+    const away = !b.page && !!b.url;
+    return <li><a href={b.page ? `/brands/${b.page.slug}` : b.url || '/brands'} target={away ? '_blank' : undefined} rel={away ? 'noopener' : undefined}><BrandLogo brand={b} /><span>{b.tagline}</span>{away && <span class="sr-only">(opens in a new tab)</span>}</a></li>;
+  })}
+</ul>

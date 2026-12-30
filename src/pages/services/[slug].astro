@@ -1,11 +1,24 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
-import { services } from '../../data/site';
-const service = services.find((s) => s.slug === Astro.params.slug);
+import BrandRow from '../../components/BrandRow.astro';
+import Points from '../../components/Points.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import Cta from '../../components/Cta.astro';
+import { brands, services } from '../../data/site';
+const at = services.findIndex((s) => s.slug === Astro.params.slug);
+const service = services[at];
 if (!service) return Astro.rewrite('/404');
+const seen = brands.filter((b) => service.brands.includes(b.name));
+const next = [1, 2, 3].map((n) => services[(at + n) % services.length]);
 ---
 <Base title={`${service.name} | Arri Tech Ltd`} description={service.detail}>
-  <PageHead title={service.name} intro={service.summary} />
-  <section class="body"><p class="max-w-2xl text-xl leading-8 text-slate-700">{service.detail}</p><p class="mt-8"><a class="btn dark" href="/services">All services</a></p></section>
+  <PageHead title={service.name} intro={service.summary} back={{ label: 'What we do', href: '/services' }}>
+    <img class="shot" src={`/services/${service.photo}-1200.webp`} srcset={`/services/${service.photo}-700.webp 700w, /services/${service.photo}-1200.webp 1200w`} sizes="(max-width: 860px) 90vw, 560px" width="1200" height="800" alt="" fetchpriority="high" />
+  </PageHead>
+  <section class="body split"><h2>What this covers</h2><p class="lead">{service.detail}</p></section>
+  <section class="body tight"><h2 class="sr-only">In detail</h2><Points items={service.covers} /></section>
+  <section class="body"><h2>Where you can see it</h2><div class="rows mt">{seen.map((b) => <BrandRow brand={b} />)}</div></section>
+  <section class="body"><h2>More of what we do</h2><ul class="cards mt">{next.map((s) => <li><ServiceCard service={s} /></li>)}</ul></section>
+  <Cta />
 </Base>

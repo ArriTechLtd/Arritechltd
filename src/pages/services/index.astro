@@ -2,8 +2,22 @@
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import ServiceList from '../../components/ServiceList.astro';
+import BrandStrip from '../../components/BrandStrip.astro';
+import Points from '../../components/Points.astro';
+import Cta from '../../components/Cta.astro';
+
+const steps: [string, string][] = [
+  ['Design', 'We plan the product, then draw every screen.'],
+  ['Build', 'We write the website, the app and the systems behind them.'],
+  ['Launch', 'We put it live and bring in the first customers.'],
+  ['Run', 'We look after customers and keep making it better.'],
+];
 ---
 <Base title="Our Services | Platform Development & E-commerce Solutions" description="What Arri Tech Ltd does: platform development, e-commerce, UX/UI and brand identity, app-based booking systems, and platform management.">
   <PageHead title="Our services" intro="The skills we use to build and run our own platforms." />
-  <section class="body"><ServiceList /></section>
+  <section class="body"><h2 class="sr-only">Services</h2><ServiceList /></section>
+  <section class="body split"><h2>We build it. Then we run it.</h2><p class="lead">Many companies hand a platform over when it is finished. We keep going, with the same team, for every brand we own.</p></section>
+  <section class="body tight"><h2 class="sr-only">How we work</h2><Points items={steps} numbered /></section>
+  <section class="body"><h2>Brands we do this for</h2><BrandStrip /></section>
+  <Cta />
 </Base>

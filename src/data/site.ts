@@ -13,10 +13,13 @@ export interface Brand {
   url: string;
   tagline: string;
   summary: string;
+  /** The brand's own logo, a file in public/brand/logos, and the colour it is made to sit on. */
+  logo: { file: string; width: number; height: number; on: string };
+  points: string[];
   /** `photo` is a file in public/brand/photos, in 480 and 800 pixel widths. */
   card: { photo: string; alt: string; tag: string; line: string; background: string };
   /** Set only for brands that already had a page on the previous site. */
-  page?: { slug: string; title: string; description: string; detail: string; features: string[] };
+  page?: { slug: string; title: string; description: string; detail: string; listTitle: string; list: [string, string][] };
 }
 
 export const brands: Brand[] = [
@@ -25,6 +28,8 @@ export const brands: Brand[] = [
     url: 'https://www.urbangaffa.com',
     tagline: 'Trades marketplace',
     summary: 'A UK marketplace where homeowners find and hire local trades professionals, from plumbers and electricians to builders and decorators.',
+    logo: { file: 'urban-gaffa.png', width: 399, height: 118, on: '#ffffff' },
+    points: ['Post jobs and get free quotes', 'Verified and reviewed tradespeople', 'Suited to home improvement and maintenance'],
     card: {
       photo: 'urban-gaffa',
       alt: 'A carpenter fitting a wooden window frame',
@@ -37,7 +42,13 @@ export const brands: Brand[] = [
       title: 'Urban Gaffa | Brand Info | Arri Tech Ltd',
       description: 'Urban Gaffa makes home improvement simple. Post a job, receive multiple quotes, and choose from reviewed tradespeople in your area.',
       detail: "Post a job, receive multiple quotes, and choose from reviewed tradespeople in your area. Whether it's a plumbing emergency or a renovation, Urban Gaffa connects you with skilled professionals.",
-      features: ['Post jobs and get free quotes', 'Verified and reviewed tradespeople', 'Suited to home improvement and maintenance'],
+      listTitle: 'How it works',
+      list: [
+        ['Search', 'Look for the service you need, from plumbing to carpentry.'],
+        ['Compare', 'See the experts in your area and read their reviews.'],
+        ['Get quotes', 'Tradespeople send you their price.'],
+        ['Leave a review', 'Tell the next customer how it went.'],
+      ],
     },
   },
   {
@@ -45,6 +56,8 @@ export const brands: Brand[] = [
     url: 'https://www.purelavish.co.uk',
     tagline: 'Bathroom and kitchen store',
     summary: 'An online store for bathroom and kitchen products, delivered across the UK.',
+    logo: { file: 'pure-lavish.svg', width: 826, height: 131, on: '#191512' },
+    points: ['Taps, toilets, showers and more', 'Trade accounts available with discounts', 'UK-wide delivery'],
     card: {
       photo: 'pure-lavish',
       alt: 'A brass tap running into a stone basin',
@@ -57,7 +70,13 @@ export const brands: Brand[] = [
       title: 'Pure Lavish | Brand Info | Arri Tech Ltd',
       description: 'From bathroom fittings to kitchen taps, Pure Lavish is an online store for homeowners and trade professionals across the UK.',
       detail: 'From bathroom fittings to kitchen taps, Pure Lavish serves both homeowners and trade professionals, with UK-wide delivery.',
-      features: ['Taps, toilets, showers and more', 'Trade accounts available with discounts', 'UK-wide delivery'],
+      listTitle: 'What it sells',
+      list: [
+        ['Bathroom', 'Basins, baths, showers, taps, toilets and mirrors.'],
+        ['Heating', 'Radiators, towel radiators and underfloor heating.'],
+        ['Kitchen', 'Kitchen taps and mixer taps.'],
+        ['Wellness', 'Saunas, steam and hot tubs.'],
+      ],
     },
   },
   {
@@ -65,6 +84,8 @@ export const brands: Brand[] = [
     url: 'https://ifixxer.com',
     tagline: 'Home jobs marketplace',
     summary: 'A marketplace where people post a home job for free and compare offers from local traders.',
+    logo: { file: 'ifixxer.svg', width: 174, height: 44, on: '#0a0e14' },
+    points: ['Free to post a job', 'Prices from local traders, side by side', 'Payment held until the job is done'],
     card: {
       photo: 'ifixxer',
       alt: 'A repairer fixing a washing machine in a kitchen',
@@ -77,7 +98,13 @@ export const brands: Brand[] = [
       title: 'iFixxer | Brand Info | Arri Tech Ltd',
       description: 'Post a home job on iFixxer for free, compare prices from local traders side by side, and choose who does the work.',
       detail: 'Post a job for free and compare prices from local traders side by side. Your payment is held until the job is done.',
-      features: ['Free to post a job', 'Prices from local traders, side by side', 'Payment held until the job is done'],
+      listTitle: 'How it works',
+      list: [
+        ['Describe it', 'Pick a category or type the problem. It is free.'],
+        ['Compare offers', 'Local traders send a price and a message.'],
+        ['Choose', 'See each profile, its checks and its reviews, then pick.'],
+        ['Relax', 'The money is released when you say the job is done.'],
+      ],
     },
   },
   {
@@ -85,6 +112,8 @@ export const brands: Brand[] = [
     url: 'https://vroomi.co.uk',
     tagline: 'Driving lessons app',
     summary: 'An app that connects UK learner drivers with approved instructors and driving schools to book lessons and track progress.',
+    logo: { file: 'vroomi.svg', width: 800, height: 162, on: '#101012' },
+    points: ['Find approved instructors nearby', 'Book lessons and see real availability', 'Track every driving skill up to test day'],
     card: {
       photo: 'vroomi',
       alt: 'A yellow car with a learner plate',
@@ -98,6 +127,8 @@ export const brands: Brand[] = [
     url: 'https://outzu.com',
     tagline: 'Nights out app',
     summary: 'An app for planning a night out with friends: choose a place together, split the bill and check everyone got home safe.',
+    logo: { file: 'outzu.svg', width: 274, height: 96, on: '#1b1640' },
+    points: ['Vote on the place and time together', 'Pay only for what you ordered', 'Share your location until everyone is home'],
     card: {
       photo: 'outzu',
       alt: 'Four friends laughing over dinner',
@@ -111,6 +142,8 @@ export const brands: Brand[] = [
     url: '',
     tagline: 'Coming soon',
     summary: 'A tool for designing windows and doors at your desk and quoting them on the doorstep.',
+    logo: { file: 'framesash.svg', width: 131, height: 28, on: '#f7f8f6' },
+    points: ['Draw the window or door in the browser', 'Walk the customer through colours and finishes', 'Send one priced quote'],
     card: {
       photo: 'framesash',
       alt: 'A brick house with new dark window frames and door',
@@ -131,6 +164,13 @@ export const services = [
     short: 'Platform development',
     summary: 'Scalable web and mobile platforms, built from the ground up.',
     detail: 'From marketplaces like Urban Gaffa to service apps like iFixxer, we develop full-stack digital platforms around real-world needs.',
+    covers: [
+      ['Marketplaces', 'People post a job and local trades answer, as on Urban Gaffa and iFixxer.'],
+      ['Mobile apps', 'Vroomi puts lessons, the diary and progress in one app.'],
+      ['Payments', 'iFixxer holds the payment until the customer says the job is done.'],
+      ['Life after launch', 'We run what we build, so we keep improving it.'],
+    ],
+    brands: ['Urban Gaffa', 'iFixxer', 'Vroomi'],
   },
   {
     slug: 'ecommerce-solutions',
@@ -140,6 +180,13 @@ export const services = [
     short: 'E-commerce',
     summary: 'Online stores such as Pure Lavish, from inventory to checkout.',
     detail: 'We build and run online stores like Pure Lavish, covering everything from inventory to checkout.',
+    covers: [
+      ['Product range', 'Pure Lavish sells for the bathroom, the kitchen, heating and wellness.'],
+      ['Checkout', 'Customers can pay at once, or spread the cost with Klarna or PayPal.'],
+      ['Trade accounts', 'Trade customers get their discount at checkout, with no code to enter.'],
+      ['Delivery', 'Orders are delivered across the UK.'],
+    ],
+    brands: ['Pure Lavish'],
   },
   {
     slug: 'ux-ui-brand-identity',
@@ -149,6 +196,13 @@ export const services = [
     short: 'Design and brand identity',
     summary: 'Clear interfaces and consistent visual identities on every device.',
     detail: 'Our in-house design team creates user interfaces and visual identities that stay consistent across devices.',
+    covers: [
+      ['Logo and colours', 'Each of our brands has its own name, logo and colours.'],
+      ['App and web screens', 'Clear steps, so people can finish what they came to do.'],
+      ['Every screen size', 'Framesash is made for the browser, the phone and the tablet.'],
+      ['Plain words', 'Short text that says what a button or a page does.'],
+    ],
+    brands: ['Outzu', 'Vroomi', 'Framesash'],
   },
   {
     slug: 'app-service-booking',
@@ -158,6 +212,13 @@ export const services = [
     short: 'Booking systems',
     summary: 'Booking systems that let people find, schedule and pay for services.',
     detail: 'iFixxer is an example of this work: customers post a job, choose a local trader and pay in one place.',
+    covers: [
+      ['Post a job', 'On iFixxer, people describe the job and wait for offers.'],
+      ['Real availability', 'On Vroomi, learners see when an instructor is free.'],
+      ['Side by side', 'Prices, profiles and reviews sit next to each other.'],
+      ['Pay in one place', 'Booking and payment happen in the same app.'],
+    ],
+    brands: ['iFixxer', 'Vroomi'],
   },
   {
     slug: 'business-operations-management',
@@ -167,6 +228,13 @@ export const services = [
     short: 'Running the business',
     summary: 'Day-to-day running of several brands under one roof.',
     detail: 'From customer service to marketing and logistics, we run and improve every part of our own platforms.',
+    covers: [
+      ['Customer service', 'We answer the people who use our platforms.'],
+      ['Marketing', 'We bring customers to each brand.'],
+      ['Logistics', 'We look after orders and delivery for our store.'],
+      ['Improvement', 'We use what customers tell us to make each platform better.'],
+    ],
+    brands: ['Urban Gaffa', 'Pure Lavish', 'iFixxer'],
   },
 ];
 

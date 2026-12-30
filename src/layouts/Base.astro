@@ -30,6 +30,9 @@ const home = Astro.url.pathname === '/';
 const nav = home
   ? [['Brands', '#brands'], ['About', '#about'], ['What we do', '#work'], ['Contact', '#contact']]
   : [['Brands', '/brands'], ['About', '/about'], ['What we do', '/services'], ['Contact', '/contact']];
+const here = Astro.url.pathname.replace(/\/$/, '');
+/** The page itself, or the section it belongs to. */
+const current = (href: string) => (home || !(here === href || here.startsWith(`${href}/`)) ? undefined : here === href ? 'page' : 'true');
 if (noindex) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 ---
 <!doctype html>
@@ -62,7 +65,7 @@ if (noindex) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     <header>
       <nav class="bar day" aria-label="Main">
         <a class="lg text-brand-primary" href="/" aria-label="Arri Tech Ltd home"><Logo /></a>
-        <div class="links">{nav.map(([label, href]) => <a class="l" href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>)}</div>
+        <div class="links">{nav.map(([label, href]) => <a class="l" href={href} aria-current={current(href)}>{label}</a>)}</div>
         <a class="c" href={home ? '#partner' : '/contact'}>Partner with us</a>
         <button id="mb" type="button" aria-expanded="false">Menu</button>
       </nav>
@@ -78,7 +81,7 @@ if (noindex) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
             <span>{site.address.street}, {site.address.town}<br />{site.address.region}, {site.address.postcode}</span>
           </address>
         </div>
-        <nav aria-label="Brands"><h2>Brands</h2><div class="two">{brands.map((b) => <a href={b.page ? `/brands/${b.page.slug}` : b.url || '/brands'}>{b.name}{!b.url && <small>Soon</small>}</a>)}</div></nav>
+        <nav aria-label="Brands"><h2>Brands</h2><div class="two">{brands.map((b) => <a href={b.page ? `/brands/${b.page.slug}` : b.url || '/brands'} target={!b.page && b.url ? '_blank' : undefined} rel={!b.page && b.url ? 'noopener' : undefined}>{b.name}{!b.page && b.url && <span class="sr-only"> (opens in a new tab)</span>}{!b.url && <small>Soon</small>}</a>)}</div></nav>
         <nav aria-label="Company"><h2>Company</h2><a href="/about">About</a><a href="/services">What we do</a><a href="/brands">All brands</a><a href="/contact">Contact</a></nav>
         <div class="end"><p>&copy; {new Date().getFullYear()} {site.name}</p><a href="/privacy-policy">Privacy policy</a><a href="/terms-and-condition">Terms and conditions</a></div>
       </div>

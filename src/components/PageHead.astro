@@ -1,11 +1,13 @@
 ---
-interface Props { title: string; intro?: string }
-const { title, intro } = Astro.props;
+interface Props { title: string; intro?: string; back?: { label: string; href: string } }
+const { title, intro, back } = Astro.props;
 ---
 <div class="head night" data-n="dark">
   <div>
-    <h1>{title}</h1>
+    {back && <nav class="crumb" aria-label="Breadcrumb"><a href={back.href}>{back.label}</a><span aria-hidden="true">/</span><span aria-current="page">{title}</span></nav>}
+    {Astro.slots.has('title') ? <slot name="title" /> : <h1>{title}</h1>}
     {intro && <p class="in">{intro}</p>}
+    <slot name="acts" />
   </div>
   <slot />
 </div>

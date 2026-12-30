@@ -1,18 +1,30 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
-import BrandCard from '../../components/BrandCard.astro';
-import Arrow from '../../components/Arrow.astro';
-import { brands } from '../../data/site';
+import BrandLogo from '../../components/BrandLogo.astro';
+import BrandStrip from '../../components/BrandStrip.astro';
+import Points from '../../components/Points.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import Cta from '../../components/Cta.astro';
+import NewTab from '../../components/NewTab.astro';
+import { brands, services } from '../../data/site';
 const brand = brands.find((b) => b.page?.slug === Astro.params.slug);
 if (!brand?.page) return Astro.rewrite('/404');
-const { page } = brand;
+const { page, card } = brand;
+const work = services.filter((s) => s.brands.includes(brand.name));
 ---
 <Base title={page.title} description={page.description}>
-  <PageHead title={brand.name} intro={brand.summary}><BrandCard brand={brand} href={brand.url} /></PageHead>
-  <section class="body">
-    <p class="max-w-2xl text-xl leading-8 text-slate-700">{page.detail}</p>
-    <ul class="mt-6 list-disc space-y-2 pl-5 leading-7 text-slate-700">{page.features.map((f) => <li>{f}</li>)}</ul>
-    <p class="mt-8 flex flex-wrap gap-3"><a class="btn dark" href={brand.url}>Visit {brand.name} <Arrow /></a><a class="btn" href="/brands">All brands</a></p>
+  <PageHead title={brand.name} intro={brand.summary} back={{ label: 'Brands', href: '/brands' }}>
+    <h1 slot="title" class="logo"><BrandLogo brand={brand} /></h1>
+    <p slot="acts" class="acts"><a class="btn" href={brand.url} target="_blank" rel="noopener">Visit {brand.name} <NewTab /></a></p>
+    <img class="shot tall" src={`/brand/photos/${card.photo}-800.webp`} width="800" height="1200" alt={card.alt} fetchpriority="high" />
+  </PageHead>
+  <section class="body split">
+    <h2>{brand.tagline}</h2>
+    <div><p class="lead">{page.detail}</p><ul class="ticks">{brand.points.map((x) => <li>{x}</li>)}</ul></div>
   </section>
+  <section class="body"><h2>{page.listTitle}</h2><Points items={page.list} numbered={page.listTitle === 'How it works'} /></section>
+  <section class="body"><h2>What we do for {brand.name}</h2><ul class="cards mt">{work.map((s) => <li><ServiceCard service={s} /></li>)}</ul></section>
+  <section class="body"><h2>More of our brands</h2><BrandStrip list={brands.filter((b) => b !== brand)} /></section>
+  <Cta />
 </Base>
