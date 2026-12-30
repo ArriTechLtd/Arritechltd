@@ -1,25 +1,71 @@
 ---
 import Base from '../layouts/Base.astro';
-import BrandList from '../components/BrandList.astro';
-import ServiceList from '../components/ServiceList.astro';
-import ContactDetails from '../components/ContactDetails.astro';
+import Logo from '../components/Logo.astro';
+import Arrow from '../components/Arrow.astro';
+import BrandCard from '../components/BrandCard.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import PartnerForm from '../components/PartnerForm.astro';
+import { brands, services } from '../data/site';
+
+const live = brands.filter((b) => b.url).length;
+// Photo, label, then where it floats: x%, y%, width%, height ratio, depth.
+const pictures: { photo: string; label: string; at: string }[] = [
+  { photo: '/brand/photos/outzu-800', label: 'Split the bill', at: '34,12,30,.76,1.5' },
+  { photo: '/brand/photos/ifixxer-480', label: 'Appliance repair', at: '10,42,14,1.3,1.1' },
+  { photo: '/brand/photos/vroomi-480', label: 'Test day', at: '78,32,19,.76,1.2' },
+  { photo: '/brand/photos/tap', label: 'New taps', at: '2,4,9,1.3,.6' },
+  { photo: '/services/booking-700', label: 'Bookings', at: '25,16,7,1.3,1.4' },
+  { photo: '/brand/photos/urban-gaffa-800', label: 'Local trades', at: '22,78,28,.76,1.6' },
+  { photo: '/services/ecommerce-700', label: 'Checkout', at: '67,10,9,1.3,1.2' },
+  { photo: '/brand/photos/framesash-480', label: 'New windows', at: '86,70,14,.8,.8' },
+  { photo: '/brand/photos/learner-plate', label: 'Lesson booked', at: '3,112,12,1.2,.9' },
+  { photo: '/brand/photos/front-door', label: 'Home safe', at: '66,98,13,1.2,1.1' },
+  { photo: '/services/business-700', label: 'Customer service', at: '52,128,12,.8,.6' },
+  { photo: '/brand/photos/pure-lavish-480', label: 'Bathrooms', at: '80,128,17,.8,1.3' },
+];
 ---
-<Base title="Arri Tech Ltd | Digital platforms for homes, trades and drivers" description="Arri Tech Ltd is a London technology company that builds and runs its own digital platforms: Urban Gaffa, Pure Lavish, iFixxer and Vroomi.">
-  <section class="wrap py-16 sm:py-24">
-    <h1 class="max-w-4xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">We build and run digital platforms people use in everyday life.</h1>
-    <p class="mt-6 max-w-2xl text-lg leading-8 text-slate-600">Arri Tech Ltd is a technology company based in Southall, London. We design, develop and operate our own brands across home services, retail and driver training in the UK.</p>
-    <a href="#platforms" class="mt-8 inline-block rounded-md bg-brand-primary px-5 py-3 font-semibold text-brand-secondary hover:bg-brand-secondary hover:text-white">See our platforms</a>
-  </section>
-  <section id="platforms" class="wrap py-10" aria-labelledby="platforms-title">
-    <h2 id="platforms-title" class="mb-8 text-3xl font-semibold tracking-tight">Our platforms</h2>
-    <BrandList />
-  </section>
-  <section class="wrap py-14" aria-labelledby="work-title">
-    <h2 id="work-title" class="mb-8 text-3xl font-semibold tracking-tight">What we do</h2>
-    <ServiceList />
-  </section>
-  <section id="contact" class="wrap py-10" aria-labelledby="contact-title">
-    <h2 id="contact-title" class="mb-8 text-3xl font-semibold tracking-tight">Contact</h2>
-    <ContactDetails />
-  </section>
+<Base title="Arri Tech Ltd | Digital platforms for homes, driving and nights out" description="Arri Tech Ltd is a London technology company that builds and runs its own digital platforms: Urban Gaffa, Pure Lavish, iFixxer, Vroomi and Outzu.">
+  <section class="stage" id="hero" data-n="dark"><div class="pin">
+    <div class="panel night"></div>
+    <div class="copy">
+      <h1>Everyday brands <span>and the company behind them.</span></h1>
+      <div class="lo">
+        <p>Arri Tech is a London company. We build digital platforms for homes, driving lessons and nights out, then run them ourselves.</p>
+        <div class="acts"><a class="btn ghost" href="#brands">See the brands</a><a class="btn" href="#partner">Partner with us <Arrow /></a></div>
+      </div>
+    </div>
+  </div></section>
+  <div id="fly" aria-hidden="true"><BrandCard brand={brands[0]} loading="eager" priority="high" /></div>
+
+  <section class="stage" id="brands" data-n="day" aria-label="Our brands"><div class="pin"><div class="panel white">
+    <h2 class="sr-only">Our brands</h2>
+    <div class="words" aria-hidden="true">Homes, driving lessons and nights out. One company behind them all.</div>
+    <div class="wheel">{brands.map((b) => <BrandCard brand={b} href={b.url} loading="eager" priority="low" />)}</div>
+    <a class="btn dark wheelcta" href="/brands">See all brands</a>
+  </div></div></section>
+
+  <section class="stage" id="about" data-n="dark"><div class="pin black">
+    <h2><span class="big a">We build it.</span> <span class="big b">Then we<br />run it.</span></h2>
+    <Logo class="lit" />
+    <div class="side s1"><p>Many companies hand a platform over when it is finished. We keep going.</p><p>The same team looks after design, code, customer service and marketing for every brand we own.</p></div>
+    <div class="side facts s2"><div><strong>{live}</strong>live brands</div><div><strong>{brands.length - live}</strong>coming soon</div><div><strong>London</strong>where we are based</div></div>
+  </div></section>
+
+  <section class="stage" id="work" data-n="dark"><div class="pin ink">
+    <h2>What we do</h2>
+    <div class="row">{services.map((s) => <ServiceCard service={s} />)}</div>
+  </div></section>
+
+  <section class="stage" id="more" data-n="dark"><div class="pin ink">
+    <div class="tiles" aria-hidden="true">{pictures.map(({ photo, label, at }) => <div class="mo" data-at={at}><img src={`${photo}.webp`} alt="" loading="lazy" decoding="async" /><span>{label}</span></div>)}</div>
+    <div class="mid"><h2>Useful every day</h2><p>From a leaking tap to the last bus home, our brands help with ordinary days.</p><a class="btn" href="/about">More about us</a></div>
+  </div></section>
+
+  <section class="stage" id="partner" data-n="dark"><div class="pin"><div class="panel fire">
+    <canvas id="gem" aria-hidden="true"></canvas>
+    <div class="ask"><h2>Partner with us. <span>Build the next one together.</span></h2><p>Talk to us about investment, partnerships or a white-label version of one of our platforms.</p><a class="btn" href="#contact">Write to us <Arrow /></a></div>
+  </div></div></section>
+
+  <PartnerForm />
 </Base>
+<script>import '../scripts/home';</script>

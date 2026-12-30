@@ -2,7 +2,10 @@
 interface Props { title: string; intro?: string }
 const { title, intro } = Astro.props;
 ---
-<div class="wrap pt-14 pb-10 sm:pt-20">
-  <h1 class="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{title}</h1>
-  {intro && <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-600">{intro}</p>}
+<div class="head night" data-n="dark">
+  <div>
+    <h1>{title}</h1>
+    {intro && <p class="in">{intro}</p>}
+  </div>
+  <slot />
 </div>

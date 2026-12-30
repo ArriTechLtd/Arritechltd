@@ -1,0 +1,41 @@
+---
+// There is no mail server behind this form: it opens the visitor's own email app with the message ready.
+import { site } from '../data/site';
+interface Props { title?: string }
+const { title = 'Write to us' } = Astro.props;
+const a = site.address;
+---
+<section id="contact" class="formwrap" data-n="day">
+  <div>
+    <h2>{title}</h2>
+    <p class="t">Tell us a little about you and what you have in mind.</p>
+    <address>
+      <a class="underline" href={`mailto:${site.email}`}>{site.email}</a>
+      <a class="underline" href={site.phoneHref}>{site.phone}</a>
+      <span>{a.street}, {a.town}<br />{a.region}, {a.postcode}</span>
+      <a class="osm" href="https://www.openstreetmap.org/copyright">Map &copy; OpenStreetMap contributors</a>
+    </address>
+  </div>
+  <div class="sheet">
+    <form action={`mailto:${site.email}`} method="post" enctype="text/plain" data-email={site.email}>
+      <div><label for="f-name">Your name</label><input id="f-name" name="Name" autocomplete="name" required /></div>
+      <div><label for="f-co">Company</label><input id="f-co" name="Company" autocomplete="organization" /></div>
+      <div class="wide"><label for="f-msg">What would you like to talk about?</label><textarea id="f-msg" name="Message" rows="5" maxlength="1500" required></textarea></div>
+      <div class="wide">
+        <button class="btn dark" type="submit">Continue in your email app</button>
+        <p class="hint" role="status">Your email app opens with the message ready, and you press send there.</p>
+      </div>
+    </form>
+  </div>
+</section>
+<script>
+  document.querySelector<HTMLFormElement>('.sheet form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
+    const v = (n: string) => String(new FormData(form).get(n) ?? '').trim();
+    const from = [v('Name'), v('Company')].filter(Boolean).join(', ');
+    const q = `subject=${encodeURIComponent(`Message from ${from}`)}&body=${encodeURIComponent(`${v('Message')}\r\n\r\n${from}`)}`;
+    location.href = `mailto:${form.dataset.email}?${q}`;
+    form.querySelector('.hint')!.textContent = `If your email app did not open, write to ${form.dataset.email}.`;
+  });
+</script>

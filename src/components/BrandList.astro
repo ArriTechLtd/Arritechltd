@@ -1,15 +1,7 @@
 ---
+import BrandCard from './BrandCard.astro';
 import { brands } from '../data/site';
 ---
-<ul class="divide-y divide-slate-200 border-y border-slate-200">
-  {brands.map((b) => (
-    <li class="grid gap-2 py-7 sm:grid-cols-[14rem_1fr_auto] sm:gap-8">
-      <div>
-        <h3 class="text-xl font-semibold">{b.page ? <a class="hover:text-brand-ink" href={`/brands/${b.page.slug}`}>{b.name}</a> : b.name}</h3>
-        <p class="text-sm text-slate-600">{b.tagline}</p>
-      </div>
-      <p class="max-w-xl leading-7 text-slate-700">{b.summary}</p>
-      <a class="link self-start" href={b.url}>{new URL(b.url).hostname.replace('www.', '')}</a>
-    </li>
-  ))}
+<ul class="cards">
+  {brands.map((b) => <li><BrandCard brand={b} href={b.page ? `/brands/${b.page.slug}` : b.url} /></li>)}
 </ul>

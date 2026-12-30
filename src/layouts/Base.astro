@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Logo from '../components/Logo.astro';
 import { site, brands } from '../data/site';
 
 interface Props { title: string; description: string; noindex?: boolean }
@@ -23,15 +24,19 @@ const organization = {
     postalCode: site.address.postcode,
     addressCountry: site.address.country,
   },
-  brand: brands.map((b) => ({ '@type': 'Brand', name: b.name, url: b.url })),
+  brand: brands.filter((b) => b.url).map((b) => ({ '@type': 'Brand', name: b.name, url: b.url })),
 };
-const nav = [['About', '/about'], ['Services', '/services'], ['Brands', '/brands'], ['Contact', '/contact']];
+const home = Astro.url.pathname === '/';
+const nav = home
+  ? [['Brands', '#brands'], ['About', '#about'], ['What we do', '#work'], ['Contact', '#contact']]
+  : [['Brands', '/brands'], ['About', '/about'], ['What we do', '/services'], ['Contact', '/contact']];
 if (noindex) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 ---
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" class="still">
   <head>
     <meta charset="utf-8" />
+    <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.remove('still');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -52,29 +57,32 @@ if (noindex) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(organization)} />
   </head>
-  <body class="flex min-h-screen flex-col bg-white font-sans text-brand-secondary antialiased">
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-white focus:p-3">Skip to content</a>
-    <header class="border-b border-slate-200">
-      <div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-4">
-        <a href="/" aria-label="Arri Tech Ltd home"><img src="/brand/logo.png" alt="Arri Tech Ltd" width="480" height="235" class="h-12 w-auto" /></a>
-        <nav aria-label="Main">
-          <ul class="flex flex-wrap gap-x-6 gap-y-1 text-sm font-medium">
-            {nav.map(([label, href]) => (
-              <li><a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined} class="inline-block py-2 hover:text-brand-ink aria-[current=page]:text-brand-ink">{label}</a></li>
-            ))}
-          </ul>
-        </nav>
-      </div>
+  <body class="flex min-h-screen flex-col antialiased">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-white focus:p-3">Skip to content</a>
+    <header>
+      <nav class="bar day" aria-label="Main">
+        <a class="lg text-brand-primary" href="/" aria-label="Arri Tech Ltd home"><Logo /></a>
+        <div class="links">{nav.map(([label, href]) => <a class="l" href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>)}</div>
+        <a class="c" href={home ? '#partner' : '/contact'}>Partner with us</a>
+        <button id="mb" type="button" aria-expanded="false">Menu</button>
+      </nav>
     </header>
     <main id="main" class="flex-1"><slot /></main>
-    <footer class="mt-20 bg-brand-secondary text-sm text-slate-300">
-      <div class="wrap flex flex-wrap justify-between gap-6 py-10">
-        <p>&copy; {new Date().getFullYear()} {site.name}<br />{site.address.street}, {site.address.town}, {site.address.region}, {site.address.postcode}</p>
-        <ul class="flex flex-wrap gap-x-6 gap-y-2">
-          <li><a class="hover:text-white" href="/privacy-policy">Privacy policy</a></li>
-          <li><a class="hover:text-white" href="/terms-and-condition">Terms and conditions</a></li>
-        </ul>
+    <footer data-n="dark">
+      <div class="in">
+        <div class="us">
+          <a class="lg text-brand-primary" href="/" aria-label="Arri Tech Ltd home"><Logo /></a>
+          <address>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <a href={site.phoneHref}>{site.phone}</a>
+            <span>{site.address.street}, {site.address.town}<br />{site.address.region}, {site.address.postcode}</span>
+          </address>
+        </div>
+        <nav aria-label="Brands"><h2>Brands</h2><div class="two">{brands.map((b) => <a href={b.page ? `/brands/${b.page.slug}` : b.url || '/brands'}>{b.name}{!b.url && <small>Soon</small>}</a>)}</div></nav>
+        <nav aria-label="Company"><h2>Company</h2><a href="/about">About</a><a href="/services">What we do</a><a href="/brands">All brands</a><a href="/contact">Contact</a></nav>
+        <div class="end"><p>&copy; {new Date().getFullYear()} {site.name}</p><a href="/privacy-policy">Privacy policy</a><a href="/terms-and-condition">Terms and conditions</a></div>
       </div>
     </footer>
+    <script>import '../scripts/nav';</script>
   </body>
 </html>

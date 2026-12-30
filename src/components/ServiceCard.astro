@@ -1,0 +1,10 @@
+---
+import type { services } from '../data/site';
+interface Props { service: (typeof services)[number] }
+const { service: s } = Astro.props;
+---
+<a class="sv" href={`/services/${s.slug}`}>
+  <img src={`/services/${s.photo}-1200.webp`} srcset={`/services/${s.photo}-700.webp 700w, /services/${s.photo}-1200.webp 1200w`} sizes="660px" width="1200" height="800" alt="" loading="lazy" decoding="async" style={`object-position:${s.focus}% 0`} />
+  <h3>{s.short}</h3>
+  <p>{s.summary}</p>
+</a>

@@ -1,8 +1,0 @@
----
-import { site } from '../data/site';
----
-<dl class="grid gap-8 sm:grid-cols-3">
-  <div><dt class="text-sm text-slate-600">Email</dt><dd class="mt-1"><a class="link" href={`mailto:${site.email}`}>{site.email}</a></dd></div>
-  <div><dt class="text-sm text-slate-600">Phone</dt><dd class="mt-1"><a class="link" href={site.phoneHref}>{site.phone}</a></dd></div>
-  <div><dt class="text-sm text-slate-600">Address</dt><dd class="mt-1"><address class="not-italic">{site.address.street}<br />{site.address.town}, {site.address.region}<br />{site.address.postcode}</address></dd></div>
-</dl>

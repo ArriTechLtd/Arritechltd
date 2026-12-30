@@ -4,7 +4,7 @@ import PageHead from '../components/PageHead.astro';
 import { site } from '../data/site';
 const faqs = [
   ['What is Arri Tech Ltd?', 'Arri Tech Ltd is a technology company based in London. We build and operate digital platforms for homeowners and consumers, including marketplaces, online stores and service apps.'],
-  ['Which platforms do you run?', 'Urban Gaffa, Pure Lavish, iFixxer and Vroomi.'],
+  ['Which platforms do you run?', 'Urban Gaffa, Pure Lavish, iFixxer, Vroomi and Outzu.'],
   ['Do you take on work for other companies?', 'Our focus is on building and expanding our own platforms. If you are interested in a partnership or a white-label solution, please contact us.'],
   ['Where do you operate?', 'We are based in London and our platforms serve customers across the UK.'],
   ['How can I contact you?', `Email ${site.email} or call ${site.phone}.`],
@@ -12,5 +12,5 @@ const faqs = [
 ---
 <Base title="FAQ | Arri Tech Ltd" description="Common questions about Arri Tech Ltd and its platforms." noindex>
   <PageHead title="Frequently asked questions" />
-  <section class="wrap max-w-3xl space-y-8">{faqs.map(([q, a]) => <div><h2 class="text-xl font-semibold">{q}</h2><p class="mt-2 leading-7 text-slate-700">{a}</p></div>)}</section>
+  <section class="body space-y-8">{faqs.map(([q, a]) => <div><h2>{q}</h2><p class="mt-2 max-w-2xl leading-7 text-slate-700">{a}</p></div>)}</section>
 </Base>

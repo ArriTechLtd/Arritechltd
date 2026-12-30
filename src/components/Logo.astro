@@ -1,0 +1,12 @@
+---
+interface Props { class?: string }
+const logoPaths = [
+  'M78 682 L425 77 L768 682',
+  'M1076 682 V400 C1076 222 1226 78 1408 78',
+  'M1601 682 V400 C1601 222 1751 80 1934 80',
+  'M2199 80 V682',
+];
+---
+<svg class={Astro.props.class} viewBox="0 0 2277 760" fill="none" stroke="currentColor" stroke-width="150" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {logoPaths.map((d) => <path d={d} pathLength="1" />)}
+</svg>

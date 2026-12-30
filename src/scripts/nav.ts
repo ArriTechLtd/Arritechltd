@@ -1,0 +1,25 @@
+const bar = document.querySelector<HTMLElement>('.bar')!;
+const button = bar.querySelector<HTMLButtonElement>('#mb')!;
+const parts = [...document.querySelectorAll<HTMLElement>('[data-n]')];
+
+/** The menu is light over light parts of the page and dark over dark ones. */
+function colour() {
+  let day = true;
+  for (const part of parts) {
+    const r = part.getBoundingClientRect();
+    if (r.top <= 46 && r.bottom > 46) day = part.dataset.n === 'day';
+  }
+  bar.classList.toggle('day', day);
+}
+const setOpen = (yes: boolean) => {
+  bar.classList.toggle('open', yes);
+  button.setAttribute('aria-expanded', String(yes));
+};
+button.addEventListener('click', () => setOpen(!bar.classList.contains('open')));
+bar.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && bar.classList.contains('open')) { setOpen(false); button.focus(); }
+});
+addEventListener('scroll', colour, { passive: true });
+addEventListener('resize', colour);
+colour();

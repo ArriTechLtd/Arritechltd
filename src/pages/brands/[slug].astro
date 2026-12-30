@@ -1,16 +1,18 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
+import BrandCard from '../../components/BrandCard.astro';
+import Arrow from '../../components/Arrow.astro';
 import { brands } from '../../data/site';
 const brand = brands.find((b) => b.page?.slug === Astro.params.slug);
 if (!brand?.page) return Astro.rewrite('/404');
 const { page } = brand;
 ---
 <Base title={page.title} description={page.description}>
-  <PageHead title={brand.name} intro={brand.summary} />
-  <section class="wrap">
-    <p class="max-w-2xl leading-7 text-slate-700">{page.detail}</p>
+  <PageHead title={brand.name} intro={brand.summary}><BrandCard brand={brand} href={brand.url} /></PageHead>
+  <section class="body">
+    <p class="max-w-2xl text-xl leading-8 text-slate-700">{page.detail}</p>
     <ul class="mt-6 list-disc space-y-2 pl-5 leading-7 text-slate-700">{page.features.map((f) => <li>{f}</li>)}</ul>
-    <p class="mt-8 flex flex-wrap gap-6"><a class="link" href={brand.url}>Visit {brand.name}</a><a class="link" href="/brands">All brands</a></p>
+    <p class="mt-8 flex flex-wrap gap-3"><a class="btn dark" href={brand.url}>Visit {brand.name} <Arrow /></a><a class="btn" href="/brands">All brands</a></p>
   </section>
 </Base>
