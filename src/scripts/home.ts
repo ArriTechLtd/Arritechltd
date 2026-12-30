@@ -74,8 +74,8 @@ function about() {
   bigA.style.transform = `translateX(${mix(3, -1.5, p)}vw)`;
   bigB.style.transform = `translateX(${mix(-3, 1.5, p)}vw)`;
   bigA.style.opacity = bigB.style.opacity = dim;
-  strokes.forEach((s, i) => {
-    s.style.strokeDashoffset = String(1.2 * (1 - between(p, 0.04 + i * 0.09, 0.26 + i * 0.09)));
+  strokes.forEach((s) => {
+    s.style.strokeDashoffset = String(1.2 * (1 - between(p, 0.04, 0.46)));
     s.style.stroke = `rgb(255,${Math.round(mix(150, 255, heat))},${Math.round(mix(90, 250, heat))})`;
   });
   lit.style.filter = `drop-shadow(0 0 ${8 + heat * 18}px rgba(255,130,60,${0.35 + heat * 0.6})) drop-shadow(0 0 ${heat * 70}px rgba(240,106,47,${heat * 0.8}))`;
