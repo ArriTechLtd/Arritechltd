@@ -7,12 +7,10 @@ const fail = (status: number, error: string): Result => ({ ok: false, status, er
 const ipOf = (r: Request) => r.headers.get('x-forwarded-for')?.split(',').pop()?.trim() || 'local';
 
 function sameSite(r: Request): boolean {
-  const origin = r.headers.get('origin');
-  if (!origin) return true; // Browsers always send it on a cross-site POST.
-  try {
-    const host = new URL(origin).host;
-    return host === r.headers.get('host') || host === 'www.arritechltd.com' || host === 'arritechltd.com';
-  } catch { return false; }
+  // Browsers always send Origin on a cross-site POST. LiteSpeed passes it on twice, joined with a comma, so every one must match.
+  const origins = r.headers.get('origin')?.split(',').map((o) => o.trim()) ?? [];
+  const hosts = [r.headers.get('host'), 'www.arritechltd.com', 'arritechltd.com'];
+  return origins.every((o) => URL.canParse(o) && hosts.includes(new URL(o).host));
 }
 
 async function handle(r: Request): Promise<Result> {
