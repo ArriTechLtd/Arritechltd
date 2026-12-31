@@ -1,0 +1,119 @@
+---
+import '../../styles/gaffa.css';
+import Base from '../../layouts/Base.astro';
+import NewTab from '../../components/NewTab.astro';
+import { brands } from '../../data/site';
+
+// This address was already public and in the sitemap, so it keeps its title and description and stays in search engines.
+const brand = brands.find((b) => b.name === 'Urban Gaffa')!;
+const page = brand.page!;
+/** Made-up businesses for the example job. */
+const pros = [
+  { name: 'Dan', firm: 'Dan’s Plumbing', price: 75, c: '#3049d3' },
+  { name: 'Asha', firm: 'Asha Heating', price: 90, c: '#c98412' },
+  { name: 'Leo', firm: 'Leo & Son', price: 85, c: '#c2452f' },
+  { name: 'Mia', firm: 'Mia Fixes', price: 80, c: '#3f7d45' },
+  { name: 'Omar', firm: 'Omar Taps', price: 95, c: '#6b4cc4' },
+];
+const steps = [
+  { id: 'post', title: ['Post the', 'job.'], text: 'Say what you need and add your postcode. It’s free, and you don’t need an account.' },
+  { id: 'quotes', title: ['Local experts', 'answer.'], text: 'Up to five can get in touch, each with a quote. You don’t have to say yes to any of them.' },
+  { id: 'choose', title: ['You pick.'], text: 'Read their reviews, ask to see past work, then choose who comes round.' },
+  { id: 'fix', title: ['The drip', 'stops.'], text: 'You agree the work directly with the expert you chose.' },
+  { id: 'review', title: ['Say how it went.'], text: 'Your review helps the next person choose.' },
+];
+const rooms = [
+  { id: 'rest', title: ['And the rest', 'of the house?'], text: 'Taps are only the start. Keep scrolling and we’ll go room by room.', nav: '' },
+  { id: 'roof', title: ['Roof.'], text: 'Missing slates, soffits and fascias, or a whole new roof.', nav: 'Roof' },
+  { id: 'bathroom', title: ['Bathroom.'], text: 'Tiles, showers, toilets and leaks.', nav: 'Bathroom' },
+  { id: 'lights', title: ['Lights.'], text: 'Faults, sockets, switches, fans and ceiling lights.', nav: 'Lights' },
+  { id: 'floors', title: ['Floors.'], text: 'Laminate, hardwood, stone or tile.', nav: 'Floors' },
+  { id: 'garden', title: ['Garden.'], text: 'Hedges, lawns, planting and tidying up.', nav: 'Garden' },
+  { id: 'done', title: ['Much better.'], text: 'Urban Gaffa also covers cleaning, carpentry, building work, loft conversions, kitchens, double glazing and appliance repairs.', nav: '' },
+];
+const shots: Record<string, string> = {
+  post: 'A drawn kitchen with someone holding a phone beside the sink', quotes: 'The house from above, with five vans in the streets around it', choose: 'A blue van arriving at the house', fix: 'A plumber working at the kitchen sink', review: 'The house by day with five gold stars above it',
+  rest: 'The whole house, open at the front, with its garden', roof: 'The roof with its last slates going back', bathroom: 'A bathroom with new blue tiles', lights: 'A bedroom lit by a new lamp', floors: 'A living room with a new wooden floor', garden: 'A garden with trimmed hedges and flowers', done: 'The finished house by day',
+};
+const facts = [
+  ['Does it cost anything to post a job?', 'No. Posting a job on Urban Gaffa is free.'],
+  ['Do I need an account?', 'No. You can post a job without one, or log in if you already have one.'],
+  ['How many experts will contact me?', 'Five at most. Each job can only be taken up by five experts.'],
+  ['How do I choose?', 'Read the reviews, ask for a portfolio of past work, and ask questions until you’re sure.'],
+  ['Who is responsible for the work?', 'The agreement is between you and the expert. Urban Gaffa puts you in touch.'],
+  ['What if I change my mind?', 'Log in, open “My requests” and close the request. No more experts will contact you.'],
+];
+const Star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z"/></svg>';
+---
+<Base title={page.title} description={page.description}>
+<div class="ug">
+  <section id="job" data-n="dark" aria-label="How Urban Gaffa works"><div class="stage">
+    <div class="sky" aria-hidden="true"></div>
+    <picture><source media="(max-width: 860px)" srcset="/gaffa/open-tall.webp" width="780" height="1688" /><img class="poster" src="/gaffa/open.webp" width="1800" height="1000" alt="A house drawn like a dolls’ house, open at the front so every room shows" fetchpriority="high" /></picture>
+    <canvas class="view" aria-hidden="true"></canvas>
+    <div class="veil" aria-hidden="true"></div><div class="mist" aria-hidden="true"></div>
+    <div class="prices" aria-hidden="true">{pros.map((x) => <div class="price"><span style={`--c:${x.c}`}><b>£{x.price}</b><small>{x.firm}</small></span></div>)}</div>
+
+    <div class="hi">
+      <h1><span class="ln"><span>The tap won’t</span></span> <span class="ln"><span>stop dripping.</span></span></h1>
+      <p>Urban Gaffa is our marketplace for finding local tradespeople. Follow one small job, from the first drip to the last star.</p>
+      <div class="acts"><a class="btn" href="#post">Follow the job</a><a class="btn ghost" href={brand.url} target="_blank" rel="noopener">Visit Urban Gaffa <NewTab /></a></div>
+    </div>
+    <p class="drip" aria-hidden="true"><span>Drip.</span><span>Drip.</span><span>Drip.</span></p>
+
+    {[...steps, ...rooms].map((s) => <article id={s.id} class="say">
+      <img class="shot" src={`/gaffa/${s.id}.webp`} width="1200" height="800" alt={shots[s.id]} loading="lazy" />
+      <h2>{s.title.map((t) => <><span class="ln"><span>{t}</span></span>{' '}</>)}</h2><p>{s.text}</p>
+    </article>)}
+    <nav class="stops" aria-label="Rooms">{rooms.filter((r) => r.nav).map((r) => <a href={`#${r.id}`}>{r.nav}</a>)}</nav>
+
+    <div class="track" aria-hidden="true"><span>{steps.map(() => <i set:html={Star} />)}</span><b></b></div>
+
+    <div class="phone" aria-hidden="true"><div class="case">
+      <div class="scr" data-s="post"><header><img src="/brand/logos/urban-gaffa.png" alt="" width="399" height="118" /></header>
+        <h3>What do you need?</h3>
+        <label>Type of expert</label><div class="box"><span class="type" data-at=".24">Leaking tap</span></div>
+        <label>Your postcode</label><div class="box"><span class="type" data-at=".4">SW17</span></div>
+        <div class="go" data-at=".56"><span>Continue</span><span>Job posted</span></div>
+        <div class="card blue" data-at=".66"><b>Leaking tap</b><small>Plumbing · SW17</small><em>Free to post</em></div>
+        <p class="tip" data-at=".76">Local experts can see it now.</p>
+      </div>
+      <div class="scr" data-s="quotes"><header>My requests</header><h3>Leaking tap</h3><p>Plumbing · SW17</p>
+        <ul class="rows">{pros.map((x, i) => <li data-at={0.4 + i * 0.085}><i style={`background:${x.c}`}>{x.name[0]}</i><b>{x.firm}<small>Sent you a quote</small></b><em>£{x.price}</em></li>)}</ul>
+        <p class="tip" data-at=".84">Five is the most you’ll get.</p>
+      </div>
+      <div class="scr" data-s="choose"><header>Expert profile</header>
+        <div class="who"><i style="background:#3049d3">D</i><h3>Dan’s Plumbing</h3><span class="five">{pros.map(() => <Fragment set:html={Star} />)}</span></div>
+        <h4>Past work</h4><div class="past"><i></i><i></i><i></i></div>
+        <h4>Reviews</h4><div class="said" data-at=".14"><b>Fixed our shower</b><span>On time, tidy, and the price didn’t change.</span></div><div class="said" data-at=".2"><b>New kitchen tap</b><span>Showed us how to turn the water off, too.</span></div>
+        <div class="go" data-at=".3"><span>Choose Dan</span><span>Dan is on the way</span></div>
+      </div>
+      <div class="scr" data-s="review"><header>Leave a review</header><div class="who"><i style="background:#3049d3">D</i><h3>How was Dan?</h3></div>
+        <div class="rate">{[0.32, 0.4, 0.48, 0.56, 0.64].map((a) => <i data-at={a} set:html={Star} />)}</div>
+        <div class="box tall"><span class="type" data-at=".68">No more drip!</span></div>
+        <div class="go" data-at=".84"><span>Post review</span><span>Thank you</span></div>
+      </div>
+    </div></div>
+    <p class="note">Example job. The names and prices are made up.</p>
+  </div></section>
+
+  <section class="trade" data-n="dark" aria-labelledby="own">
+    <img class="man" src="/brand/photos/urban-gaffa-1333.webp" width="1333" height="2000" alt="A carpenter fitting a wooden window frame" loading="lazy" decoding="async" />
+    <div class="words"><h2 id="own"><span class="ln"><span>Be your</span></span> <span class="ln"><span>own gaffa.</span></span></h2>
+      <p>Are you a tradesperson? Urban Gaffa shows you local jobs, in an app made for experts.</p>
+      <ol><li><b>Look for free.</b> See what each job needs before you spend anything.</li><li><b>Pay for the ones you want.</b> Use coins to get the customer’s details.</li><li><b>No crowd.</b> A job goes to five experts at most.</li></ol>
+      <div class="acts"><a class="btn" href="https://www.urbangaffa.com/expert" target="_blank" rel="noopener">Join as an expert <NewTab /></a></div>
+    </div>
+  </section>
+
+  <section class="know" data-n="day" aria-labelledby="know"><h2 id="know">Good to know</h2>
+    <dl>{facts.map(([q, a]) => <div><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
+  </section>
+
+  <section class="last" data-n="dark">
+    <h2><span>What’s on</span> <span>your list?</span></h2>
+    <div class="acts"><a class="btn" href={brand.url} target="_blank" rel="noopener">Visit Urban Gaffa <NewTab /></a><a class="btn ghost" href="/brands">See all our brands</a></div>
+  </section>
+</div>
+</Base>
+<script>import '../../scripts/gaffa';</script>

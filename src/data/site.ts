@@ -31,6 +31,7 @@ export const brands: Brand[] = [
   {
     name: 'Urban Gaffa',
     url: 'https://www.urbangaffa.com',
+    tour: '/brands/urban-gaffa',
     tagline: 'Trades marketplace',
     summary: 'A UK marketplace where homeowners find and hire local trades professionals, from plumbers and electricians to builders and decorators.',
     logo: { file: 'urban-gaffa.png', width: 399, height: 118, on: '#ffffff' },
