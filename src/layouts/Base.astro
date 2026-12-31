@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
-import { site, brands } from '../data/site';
+import { site, brands, inside } from '../data/site';
 
 interface Props { title: string; description: string; noindex?: boolean }
 const { title, description, noindex = false } = Astro.props;
@@ -81,7 +81,7 @@ if (noindex) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
             <span>{site.address.street}, {site.address.town}<br />{site.address.region}, {site.address.postcode}</span>
           </address>
         </div>
-        <nav aria-label="Brands"><h2>Brands</h2><div class="two">{brands.map((b) => <a href={b.page ? `/brands/${b.page.slug}` : b.url || '/brands'} target={!b.page && b.url ? '_blank' : undefined} rel={!b.page && b.url ? 'noopener' : undefined}>{b.name}{!b.page && b.url && <span class="sr-only"> (opens in a new tab)</span>}{!b.url && <small>Soon</small>}</a>)}</div></nav>
+        <nav aria-label="Brands"><h2>Brands</h2><div class="two">{brands.map((b) => <a href={inside(b) || b.url || '/brands'} target={!inside(b) && b.url ? '_blank' : undefined} rel={!inside(b) && b.url ? 'noopener' : undefined}>{b.name}{!inside(b) && b.url && <span class="sr-only"> (opens in a new tab)</span>}{!b.url && <small>Soon</small>}</a>)}</div></nav>
         <nav aria-label="Company"><h2>Company</h2><a href="/about">About</a><a href="/services">What we do</a><a href="/brands">All brands</a><a href="/contact">Contact</a></nav>
         <div class="end"><p>&copy; {new Date().getFullYear()} {site.name}</p><a href="/privacy-policy">Privacy policy</a><a href="/terms-and-condition">Terms and conditions</a></div>
       </div>

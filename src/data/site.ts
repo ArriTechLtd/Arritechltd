@@ -11,6 +11,8 @@ export interface Brand {
   name: string;
   /** Empty until the brand has launched. */
   url: string;
+  /** Our own page about how it works. Every link to the brand opens this first, and only this page links to `url`. */
+  tour?: string;
   tagline: string;
   summary: string;
   /** The brand's own logo, a file in public/brand/logos, and the colour it is made to sit on. */
@@ -21,6 +23,9 @@ export interface Brand {
   /** Set only for brands that already had a page on the previous site. */
   page?: { slug: string; title: string; description: string; detail: string; listTitle: string; list: [string, string][] };
 }
+
+/** Our own page about a brand, if it has one. */
+export const inside = (b: Brand) => b.tour ?? (b.page && `/brands/${b.page.slug}`);
 
 export const brands: Brand[] = [
   {
@@ -125,6 +130,7 @@ export const brands: Brand[] = [
   {
     name: 'Outzu',
     url: 'https://outzu.com',
+    tour: '/brands/outzu',
     tagline: 'Nights out app',
     summary: 'An app for planning a night out with friends: choose a place together, split the bill and check everyone got home safe.',
     logo: { file: 'outzu.svg', width: 274, height: 96, on: '#1b1640' },

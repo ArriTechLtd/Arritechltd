@@ -13,7 +13,7 @@ const { brand: b } = Astro.props;
     <p class="kind">{b.tagline}</p>
     <p class="sum">{b.summary}</p>
     <ul class="ticks">{b.points.map((x) => <li>{x}</li>)}</ul>
-    {(b.page || b.url) && <p class="acts">
+    {b.tour ? <p class="acts"><a class="btn dark" href={b.tour}>See how {b.name} works <Arrow /></a></p> : (b.page || b.url) && <p class="acts">
       {b.page && <a class="btn dark" href={`/brands/${b.page.slug}`}>About {b.name} <Arrow /></a>}
       {b.url && <a class:list={['btn', b.page ? 'line' : 'dark']} href={b.url} target="_blank" rel="noopener">Visit {b.name} <NewTab /></a>}
     </p>}

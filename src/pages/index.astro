@@ -44,7 +44,7 @@ const day = [
         <p class="kind2">{b.tagline}</p>
         <h2><span class="ln"><span>{b.name}</span></span></h2>
         <p class="what">{b.card.line}</p>
-        <div class="acts"><a class="btn" href={b.url} target="_blank" rel="noopener">Visit {b.name} <NewTab /></a><BrandLogo brand={b} alt="" /></div>
+        <div class="acts">{b.tour ? <a class="btn" href={b.tour}>See how {b.name} works <Arrow /></a> : <a class="btn" href={b.url} target="_blank" rel="noopener">Visit {b.name} <NewTab /></a>}<BrandLogo brand={b} alt="" /></div>
       </article>
     ))}
     <span class="mark" id="about"></span>
