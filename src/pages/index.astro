@@ -1,70 +1,89 @@
 ---
 import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
+import Glow from '../components/Glow.astro';
 import Arrow from '../components/Arrow.astro';
-import BrandCard from '../components/BrandCard.astro';
-import ServiceCard from '../components/ServiceCard.astro';
+import NewTab from '../components/NewTab.astro';
+import BrandLogo from '../components/BrandLogo.astro';
 import PartnerForm from '../components/PartnerForm.astro';
 import { brands, services } from '../data/site';
 
-const live = brands.filter((b) => b.url).length;
-// Photo, label, then where it floats: x%, y%, width%, height ratio, depth.
-const pictures: { photo: string; label: string; at: string }[] = [
-  { photo: '/brand/photos/outzu-800', label: 'Split the bill', at: '34,12,30,.76,1.5' },
-  { photo: '/brand/photos/ifixxer-480', label: 'Appliance repair', at: '10,42,14,1.3,1.1' },
-  { photo: '/brand/photos/vroomi-480', label: 'Test day', at: '78,32,19,.76,1.2' },
-  { photo: '/brand/photos/tap', label: 'New taps', at: '2,4,9,1.3,.6' },
-  { photo: '/services/booking-700', label: 'Bookings', at: '25,16,7,1.3,1.4' },
-  { photo: '/brand/photos/urban-gaffa-800', label: 'Local trades', at: '22,78,28,.76,1.6' },
-  { photo: '/services/ecommerce-700', label: 'Checkout', at: '67,10,9,1.3,1.2' },
-  { photo: '/brand/photos/framesash-480', label: 'New windows', at: '86,70,14,.8,.8' },
-  { photo: '/brand/photos/learner-plate', label: 'Lesson booked', at: '3,112,12,1.2,.9' },
-  { photo: '/brand/photos/front-door', label: 'Home safe', at: '66,98,13,1.2,1.1' },
-  { photo: '/services/business-700', label: 'Customer service', at: '52,128,12,.8,.6' },
-  { photo: '/brand/photos/pure-lavish-480', label: 'Bathrooms', at: '80,128,17,.8,1.3' },
+// One live brand for each of the five strokes of the logo, in writing order. `x,y`: the part of the photo to keep.
+const live = brands.filter((b) => b.url).slice(0, 5);
+const soon = brands.filter((b) => !b.url);
+const keep: Record<string, string> = { 'Urban Gaffa': '.5,.3', 'Pure Lavish': '.5,.52', iFixxer: '.5,.26', Vroomi: '.5,.42', Outzu: '.5,.4' };
+const paths = ['M78 682 L425 77', 'M425 77 L768 682', 'M1076 682 V400 C1076 222 1226 78 1408 78', 'M1601 682 V400 C1601 222 1751 80 1934 80', 'M2199 80 V682'];
+
+const day = [
+  { when: 'Morning', title: 'The tap is dripping', text: 'Pure Lavish has a new one. Urban Gaffa finds someone local to fit it.', photo: 'tap', alt: 'A brass tap running into a stone basin' },
+  { when: 'Midday', title: 'The washing machine stops', text: 'Post the job on iFixxer for free and compare offers from local traders.', photo: 'ifixxer-800', alt: 'A repairer working on a washing machine' },
+  { when: 'Afternoon', title: 'First time behind the wheel', text: 'Vroomi books the lesson with an approved instructor.', photo: 'learner-plate', alt: 'A yellow car with a learner plate' },
+  { when: 'Evening', title: 'Dinner with friends', text: 'Outzu helps you choose the place together and split the bill.', photo: 'outzu-800', alt: 'Friends laughing around a restaurant table' },
+  { when: 'Late', title: 'Everyone is home safe', text: 'Outzu checks that everybody got back.', photo: 'front-door', alt: 'A front door at night with the lights on inside' },
 ];
 ---
 <Base title="Arri Tech Ltd | Digital platforms for homes, driving and nights out" description="Arri Tech Ltd is a London technology company that builds and runs its own digital platforms: Urban Gaffa, Pure Lavish, iFixxer, Vroomi and Outzu.">
-  <section class="stage" id="hero" data-n="dark"><div class="pin">
-    <div class="panel night"></div>
-    <div class="copy">
-      <h1>Everyday brands <span>and the company behind them.</span></h1>
+  <section id="film" data-n="day" aria-label="Arri Tech and its brands"><div class="screen">
+    <canvas id="strokes" aria-hidden="true"></canvas>
+    <div class="doors" aria-hidden="true"><Glow />{live.map((b) => {
+      const [x, y] = keep[b.name].split(',').map((n) => Number(n) * 100), at = `/brand/photos/${b.card.photo}`;
+      return <div class="door"><img src={`${at}-800.webp`} srcset={`${at}-800.webp 800w, ${at}-1333.webp 1333w`} sizes="(max-width: 860px) 800px, 1333px" width="1333" height="2000" alt="" style={`object-position:${x}% ${y}%`} /><p><b>{b.name}</b><span>{b.tagline}</span></p></div>;
+    })}</div>
+    <div class="open">
+      <Logo class="flat" />
+      <h1><span class="ln"><span>Everyday brands and</span></span> <span class="ln"><span>the company behind them.</span></span></h1>
       <div class="lo">
         <p>Arri Tech is a London company. We build digital platforms for homes, driving lessons and nights out, then run them ourselves.</p>
-        <div class="acts"><a class="btn ghost" href="#brands">See the brands</a><a class="btn" href="#partner">Partner with us <Arrow /></a></div>
+        <div class="acts"><a class="btn dark" href="#brands">See the brands</a><a class="btn line" href="#partner">Partner with us <Arrow /></a></div>
       </div>
     </div>
+    <span class="mark" id="brands"></span>
+    {live.map((b, i) => (
+      <article class="sc" id={`brand-${i + 1}`} data-photo={b.card.photo} data-keep={keep[b.name]}>
+        <img class="bg" src={`/brand/photos/${b.card.photo}-800.webp`} width="800" height="1200" alt="" loading="lazy" decoding="async" />
+        <p class="kind2">{b.tagline}</p>
+        <h2><span class="ln"><span>{b.name}</span></span></h2>
+        <p class="what">{b.card.line}</p>
+        <div class="acts"><a class="btn" href={b.url} target="_blank" rel="noopener">Visit {b.name} <NewTab /></a><BrandLogo brand={b} alt="" /></div>
+      </article>
+    ))}
+    <span class="mark" id="about"></span>
+    <div class="run">
+      <h2><span class="ln"><span>We build it.</span></span> <span class="ln"><span>Then we run it.</span></span></h2>
+      <div class="cols">
+        <p>Many companies hand a platform over when it is finished. We keep going. The same team looks after design, code, customer service and marketing for every brand we own.</p>
+        <p>{live.length} brands are live, run from London. {soon.map((b) => <><strong>{b.name}</strong> is next: {b.summary.charAt(0).toLowerCase() + b.summary.slice(1)} </>)}<a href="/brands">See all brands</a></p>
+      </div>
+    </div>
+    <nav class="mini" aria-label="Brands on this page">
+      <svg viewBox="0 0 2277 760" fill="none" stroke-width="150" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{paths.map((d) => <><path class="u" d={d} /><path class="v" d={d} pathLength="1" /></>)}</svg>
+      {live.map((b, i) => <a href={`#brand-${i + 1}`} style={`left:${[0, 19, 43, 66, 88][i]}%;width:${[19, 19, 21, 21, 12][i]}%`} aria-label={b.name}></a>)}
+    </nav>
   </div></section>
-  <div id="fly" aria-hidden="true"><BrandCard brand={brands[0]} loading="eager" priority="high" /></div>
 
-  <section class="stage" id="brands" data-n="day" aria-label="Our brands"><div class="pin"><div class="panel white">
-    <h2 class="sr-only">Our brands</h2>
-    <div class="words" aria-hidden="true">Homes, driving lessons and nights out. One company behind them all.</div>
-    <div class="wheel">{brands.map((b) => <BrandCard brand={b} href={b.url} loading="eager" priority="low" />)}</div>
-    <a class="btn dark wheelcta" href="/brands">See all brands</a>
-  </div></div></section>
-
-  <section class="stage" id="about" data-n="dark"><div class="pin black">
-    <h2><span class="big a">We build it.</span> <span class="big b">Then we<br />run it.</span></h2>
-    <Logo class="lit" short />
-    <div class="side s1"><p>Many companies hand a platform over when it is finished. We keep going.</p><p>The same team looks after design, code, customer service and marketing for every brand we own.</p></div>
-    <div class="side facts s2"><div><strong>{live}</strong>live brands</div><div><strong>{brands.length - live}</strong>coming soon</div><div><strong>London</strong>where we are based</div></div>
-  </div></section>
-
-  <section class="stage" id="work" data-n="dark"><div class="pin ink">
+  <section id="work" data-n="day">
     <h2>What we do</h2>
-    <div class="row">{services.map((s) => <ServiceCard service={s} />)}</div>
-  </div></section>
+    <ul>{services.map((s) => (
+      <li><a href={`/services/${s.slug}`}>
+        <h3>{s.short}</h3><p>{s.summary}</p>
+        <span class="pill"><img src={`/services/${s.photo}-700.webp`} srcset={`/services/${s.photo}-700.webp 700w, /services/${s.photo}-1200.webp 1200w`} sizes="460px" width="1200" height="800" alt="" loading="lazy" decoding="async" style={`object-position:${s.focus}% 40%`} /></span>
+      </a></li>
+    ))}</ul>
+  </section>
 
-  <section class="stage" id="more" data-n="dark"><div class="pin ink">
-    <div class="tiles" aria-hidden="true">{pictures.map(({ photo, label, at }) => <div class="mo" data-at={at}><img src={`${photo}.webp`} alt="" loading="lazy" decoding="async" /><span>{label}</span></div>)}</div>
-    <div class="mid"><h2>Useful every day</h2><p>From a leaking tap to the last bus home, our brands help with ordinary days.</p><a class="btn" href="/about">More about us</a></div>
-  </div></section>
+  <section id="day" data-n="day">
+    <div class="intro"><h2>Useful every day</h2><p>From a leaking tap to the last bus home, our brands help with ordinary days.</p></div>
+    <svg class="pipe" aria-hidden="true" fill="none"><path /></svg>
+    <ol>{day.map((d) => (
+      <li><div class="ph"><img src={`/brand/photos/${d.photo}.webp`} width="800" height="1000" alt={d.alt} loading="lazy" decoding="async" /></div>
+        <div class="tx"><p class="when">{d.when}</p><h3>{d.title}</h3><p>{d.text}</p></div></li>
+    ))}</ol>
+  </section>
 
-  <section class="stage" id="partner" data-n="dark"><div class="pin"><div class="panel fire">
-    <canvas id="gem" aria-hidden="true"></canvas>
-    <div class="ask"><h2>Partner with us. <span>Build the next one together.</span></h2><p>Talk to us about investment, partnerships or a white-label version of one of our platforms.</p><a class="btn" href="#contact">Write to us <Arrow /></a></div>
-  </div></div></section>
+  <section id="partner" data-n="dark"><div class="field">
+    <h2><span class="fat">Partner</span> <span class="fat">with us.</span></h2>
+    <div class="cols"><p class="lead2">Build the next one together.</p><div><p>Talk to us about investment, partnerships or a white-label version of one of our platforms.</p><a class="btn dark" href="#contact">Write to us <Arrow /></a></div></div>
+  </div></section>
 
   <PartnerForm />
 </Base>

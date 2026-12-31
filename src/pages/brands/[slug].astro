@@ -16,7 +16,7 @@ const work = services.filter((s) => s.brands.includes(brand.name));
 <Base title={page.title} description={page.description}>
   <PageHead title={brand.name} intro={brand.summary} back={{ label: 'Brands', href: '/brands' }}>
     <h1 slot="title" class="logo"><BrandLogo brand={brand} /></h1>
-    <p slot="acts" class="acts"><a class="btn" href={brand.url} target="_blank" rel="noopener">Visit {brand.name} <NewTab /></a></p>
+    <p slot="acts" class="acts"><a class="btn dark" href={brand.url} target="_blank" rel="noopener">Visit {brand.name} <NewTab /></a></p>
     <img class="shot tall" src={`/brand/photos/${card.photo}-800.webp`} width="800" height="1200" alt={card.alt} fetchpriority="high" />
   </PageHead>
   <section class="body split">

@@ -1,13 +1,16 @@
 ---
+import Glow from './Glow.astro';
 interface Props { title: string; intro?: string; back?: { label: string; href: string } }
 const { title, intro, back } = Astro.props;
 ---
-<div class="head night" data-n="dark">
-  <div>
+<div class="head" data-n="day">
+  <Glow />
+  <div class="tt">
     {back && <nav class="crumb" aria-label="Breadcrumb"><a href={back.href}>{back.label}</a><span aria-hidden="true">/</span><span aria-current="page">{title}</span></nav>}
-    {Astro.slots.has('title') ? <slot name="title" /> : <h1>{title}</h1>}
+    {Astro.slots.has('title') ? <slot name="title" /> : <h1 class="ln"><span>{title}</span></h1>}
     {intro && <p class="in">{intro}</p>}
     <slot name="acts" />
   </div>
   <slot />
 </div>
+<script>import '../scripts/inner';</script>

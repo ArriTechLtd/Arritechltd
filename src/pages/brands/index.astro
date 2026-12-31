@@ -1,12 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
+import Doors from '../../components/Doors.astro';
 import BrandRow from '../../components/BrandRow.astro';
 import Cta from '../../components/Cta.astro';
 import { brands } from '../../data/site';
 ---
 <Base title="Our Brands | Arri Tech Ltd's digital platforms" description="Urban Gaffa, Pure Lavish, iFixxer, Vroomi and Outzu: the digital platforms Arri Tech Ltd builds and runs across the UK.">
-  <PageHead title="Our brands" intro="Six brands for homes, driving lessons and nights out. We build each one, then we run it." />
+  <PageHead title="Our brands" intro="Six brands for homes, driving lessons and nights out. We build each one, then we run it.">
+    <Doors photos={brands.map((b) => ({ src: `/brand/photos/${b.card.photo}-480.webp` }))} />
+  </PageHead>
   <section class="body rows">{brands.map((b) => <BrandRow brand={b} />)}</section>
   <Cta />
 </Base>

@@ -1,0 +1,162 @@
+---
+import '../../styles/outzu.css';
+import Base from '../../layouts/Base.astro';
+import NewTab from '../../components/NewTab.astro';
+
+// Hidden from search engines until launch: remove `noindex`, add it to the sitemap and link to it from the brand list.
+const who = { sara: 'Sara', tom: 'Tom', josh: 'Josh', priya: 'Priya' };
+type Who = keyof typeof who;
+const all = Object.keys(who) as Who[];
+
+/** The example bill. `at` is where the dish sits in the table photo (x, y, radius), `on` when it is claimed. */
+const dishes: { name: string; price: number; by: Who[]; at: [number, number, number]; on: number }[] = [
+  { name: 'Green salad', price: 7, by: ['sara'], at: [915, 928, 262], on: 0.2 },
+  { name: 'Naan', price: 4, by: all, at: [365, 950, 276], on: 0.29 },
+  { name: 'Chicken biryani', price: 14, by: ['tom'], at: [462, 385, 290], on: 0.38 },
+  { name: 'Dal', price: 9, by: ['priya'], at: [1000, 392, 240], on: 0.46 },
+  { name: 'Grilled chicken', price: 13, by: ['josh'], at: [1540, 370, 266], on: 0.54 },
+  { name: 'Mango lassi', price: 5, by: ['priya'], at: [1302, 737, 142], on: 0.62 },
+  { name: 'Red wine', price: 24, by: ['sara', 'tom', 'josh'], at: [1590, 905, 330], on: 0.7 },
+];
+const food = dishes.reduce((n, d) => n + d.price, 0);
+const service = food / 10;
+const share = (w: Who) => dishes.reduce((n, d) => n + (d.by.includes(w) ? d.price / d.by.length : 0), 0) * 1.1;
+const gbp = (n: number) => `£${n.toFixed(2)}`;
+
+const steps = [
+  { id: 'plan', title: ['Plan it.'], text: 'Sara starts Friday dinner, adds her friends and sends one link. Everyone sees the same plan, not forty messages.' },
+  { id: 'vote', title: ['Vote on it.'], text: 'Tom picks a place and a time from the bus. Votes come in live, and Sara locks the winner.' },
+  { id: 'way', title: ['See who’s', 'close.'], text: 'On the day, tap “I’m on my way”. Friends see when you’ll arrive, and who is running late.' },
+  { id: 'table', title: ['Tap what you had.'], text: 'Scan the bill, then everyone taps their own dishes. Shared ones split between the people who shared.' },
+  { id: 'bill', title: ['Fair to the', 'penny.'], text: 'Outzu adds up each share, service included. Friends pay Sara back from their own bank app, and the plan shows who has paid.' },
+  { id: 'home', title: ['Get home', 'safe.'], text: 'Share your trip until you tap “I’m home safe”. Need help? Hold SOS for three seconds and your friends see where you are.' },
+];
+const kinds = [
+  { id: 'any', photo: '', focus: 0, alt: '', title: 'Not only dinner.', text: 'Pick what you’re planning. Each kind of plan asks only what it needs.' },
+  { id: 'cinema', photo: 'cinema', focus: 20, alt: 'Sara and friends sharing popcorn in a dark cinema', title: 'Cinema', text: 'Vote on the cinema, the film and the time. One person books for everyone, or each their own.' },
+  { id: 'home2', photo: 'house', focus: 38, alt: 'The four friends around a hot tray of food in a kitchen with string lights', title: 'House party', text: 'Choose whose place, the food and who brings what. Friends see the full address once they’ve said yes.' },
+  { id: 'kitty', photo: 'kitty', focus: 42, alt: 'The four friends putting money into one glass jar', title: 'Kitty party', text: 'Everyone puts in the same. One friend holds it, everyone sees what’s spent, and what’s left comes back.' },
+  { id: 'pub', photo: 'pub', focus: 26, alt: 'The four friends raising their glasses in a pub', title: 'Pub', text: 'Spin the circle for the first round. Everyone says what they’re drinking, and the buyer gets one list.' },
+  { id: 'trip', photo: 'trip', focus: 24, alt: 'The four friends with suitcases on a sunny street above the sea', title: 'Trip', text: 'Put every cost of the trip in one place, whoever paid. Settle up once, at the end.' },
+  { id: 'own', photo: 'bowling', focus: 26, alt: 'Josh bowling while his friends cheer', title: 'Your own', text: 'Bowling, karaoke, a day by the sea. Give it a name and invite people.' },
+];
+const types = [['EAT', 'Restaurant', '#ffe6df'], ['FILM', 'Cinema', '#d9d4f2'], ['HOME', 'At home', '#cfe8d6'], ['BAR', 'Pub or bar', '#fce4b8'], ['KITTY', 'Kitty', '#ffd3c9'], ['NEW', 'Custom', '#f1e4d3']];
+const routes: Record<Who, string> = {
+  sara: 'M190 470 L300 400 L400 462 L510 392 L620 430',
+  tom: 'M1010 730 L890 640 L770 662 L704 520 L620 430',
+  josh: 'M1040 130 L900 214 L838 330 L716 340 L620 430',
+  priya: 'M230 170 L372 226 L420 346 L548 356 L620 430',
+};
+const alt: Record<string, string> = {
+  street: 'Four friends laughing as they walk down a London street at dusk', plan: 'Sara on her sofa, smiling at her phone', vote: 'Tom laughing at his phone on the bus',
+  arrive: 'The four friends greeting each other at the restaurant door', bill: 'The bill on a tray at the end of dinner', home: 'Sara walking up to her front door at night',
+};
+const pic = (n: string) => ({ src: `/outzu/${n}-1800.webp`, srcset: `/outzu/${n}-960.webp 960w, /outzu/${n}-1800.webp 1800w`, sizes: '(max-width: 860px) 960px, 1800px', alt: alt[n] ?? '' });
+---
+<Base title="Outzu: how it works | Arri Tech Ltd" description="How Outzu works: plan a night with friends, vote on the place, split the bill by what each person had and check everyone got home safe." noindex>
+<div class="oz">
+  <section id="night" data-n="dark" aria-label="How Outzu works"><div class="stage">
+    <div class="dusk" aria-hidden="true"></div>
+    <div class="round" aria-hidden="true"><img src="/outzu/table-960.webp" width="960" height="640" alt="" fetchpriority="high" /></div>
+    <div class="lay" data-lay="arrive"><div class="co"><img {...pic('arrive')} width="2000" height="1333" /></div></div>
+    <div class="guests" aria-hidden="true">{(['sara', 'priya', 'tom', 'josh'] as const).map((w) => <i><img src={`/outzu/${w}.webp`} width="192" height="192" alt="" /></i>)}</div>
+    <p class="how"><span class="ln"><span>Here’s how they</span></span> <span class="ln"><span>all got here.</span></span></p>
+    <div class="lay" data-lay="plan"><div class="co"><img {...pic('plan')} width="2000" height="1333" /></div></div>
+    <div class="lay" data-lay="vote"><div class="co"><img {...pic('vote')} width="2000" height="1333" /></div></div>
+    <div class="lay map" data-lay="way" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+        <path class="park" d="M905 380 L1120 330 L1190 520 L960 560Z M300 440 L430 410 L452 560 L320 590Z M700 60 L830 40 L850 150 L722 176Z" />
+        <path class="river" d="M-700 980 C-200 700 120 960 420 800 S760 780 900 860 S1300 700 2100 900" />
+        <path class="small" d="M-600 130 L2000 20 M-600 330 L2000 160 M-600 470 L2000 330 M-600 610 L2000 520 M-600 760 L2000 640 M-600 1180 L2000 1020 M-600 1400 L2000 1260 M-300 -400 L-120 1600 M20 -400 L110 1600 M180 -400 L330 1600 M420 -400 L500 1600 M560 -400 L700 1600 M790 -400 L880 1600 M960 -400 L1090 1600 M1190 -400 L1260 1600 M1380 -400 L1500 1600 M-600 -90 L2000 -190" />
+        <path class="big" d="M-600 560 L230 170 L620 430 L1040 130 L1900 -260 M-500 1300 L250 760 L620 430 L1010 730 L1900 1160" />
+        {all.map((w) => <path class={`route ${w}`} d={routes[w]} />)}
+        <g class="spot"><circle class="ping" r="34" /><circle r="34" /><path d="M-8 -14v28M-13 -14v8a5 5 0 0 0 10 0v-8M9 -14c-6 3-6 13 0 14v14" /></g>
+        {all.map((w) => <g class={`pal ${w}`}><circle r="33" /><image href={`/outzu/${w}.webp`} x="-29" y="-29" width="58" height="58" style="clip-path:circle(50%)" /></g>)}
+      </svg>
+    </div>
+    <div class="lay" data-lay="street"><div class="co"><img {...pic('street')} width="2000" height="1333" /></div></div>
+    <div class="lay floor" data-lay="table"><div class="co top">
+      <img {...pic('table')} alt="Seven dishes on a restaurant table, seen from above" width="2000" height="1333" />
+      <i class="dim"></i>
+      {dishes.map((d) => <div class="dish" data-at={d.on} style={`left:${d.at[0]}px;top:${d.at[1]}px;--r:${d.at[2]}px;--x:${d.at[2] - d.at[0]}px;--y:${d.at[2] - d.at[1]}px`} aria-hidden="true"><i></i><span>{d.by.map((w) => <img src={`/outzu/${w}.webp`} alt="" />)}<b>{gbp(d.price)}</b></span></div>)}
+    </div></div>
+    <div class="lay" data-lay="bill"><div class="co"><img {...pic('bill')} width="2000" height="1333" />
+      <div class="slip" aria-hidden="true"><b data-at=".2">Friday dinner</b>{dishes.map((d, i) => <p data-at={0.22 + i * 0.015}><span>{d.name}</span><span>{d.price.toFixed(2)}</span></p>)}<p data-at=".33"><span>Service 10%</span><span>{service.toFixed(2)}</span></p><p class="sum" data-at=".36"><span>Total</span><span>{gbp(food + service)}</span></p></div>
+    </div></div>
+    <div class="lay" data-lay="home"><div class="co"><img {...pic('home')} width="2000" height="1333" />
+      {([['sara', 632, 740, 132, 204], ['josh', 1222, 740, 130, 206], ['tom', 272, 740, 136, 182], ['priya', 1619, 742, 128, 182]] as const).map(([w, x, y, a, b], i) => <div class="pane" data-at={0.56 + i * 0.09} style={`left:${x}px;top:${y}px;width:${a}px;height:${b}px`} aria-hidden="true"><i></i><span><img src={`/outzu/${w}.webp`} alt="" /><b>{who[w]} is home</b></span></div>)}
+    </div></div>
+    <div class="lay dawn" data-lay="dawn" aria-hidden="true"></div>
+
+    <div class="hi">
+      <h1><span class="ln"><span>Friday night,</span></span> <span class="ln"><span>sorted.</span></span></h1>
+      <p>Outzu is our app for going out with friends. Follow four of them, from the first message to everyone home safe.</p>
+      <div class="acts"><a class="btn" href="#plan">Follow the night</a><a class="btn ghost" href="https://outzu.com" target="_blank" rel="noopener">Visit Outzu <NewTab /></a></div>
+    </div>
+
+    {steps.map((s) => <article id={s.id} class:list={['say', { up: s.id === 'table' || s.id === 'bill' }]}>
+      <h2>{s.title.map((t) => <><span class="ln"><span>{t}</span></span>{' '}</>)}</h2><p>{s.text}</p>
+      {s.id === 'bill' && <ul class="cuts" aria-label="Example: what each friend owes">{all.map((w, i) => <li data-at={0.42 + i * 0.04}><img src={`/outzu/${w}.webp`} alt="" width="44" height="44" /><span>{who[w]}</span><b>{gbp(share(w))}</b></li>)}</ul>}
+    </article>)}
+    <p class="safe" aria-hidden="true"><span class="ln"><span>Everyone’s home.</span></span></p>
+
+    <div class="kinds"><p class="next">And next week?</p>
+      <article id="any" class="kind-a"><h2><span class="ln"><span>{kinds[0].title}</span></span></h2><p>{kinds[0].text}</p></article>
+      <nav aria-label="Kinds of plan">{kinds.slice(1).map((k) => <a href={`#${k.id}`}>{k.title}</a>)}</nav>
+    </div>
+
+    <div class="clock"><svg viewBox="0 0 96 84" aria-hidden="true"><circle class="sun" cx="48" cy="52" r="26" />{[[14, 70], [16, 28], [48, 12], [80, 28], [82, 70]].map(([x, y]) => <circle class="dot" cx={x} cy={y} r="7" />)}</svg><span></span></div>
+
+    <div class="phone" aria-hidden="true"><div class="case">
+      <div class="scr" data-s="plan"><header>New plan</header><h3>Who’s coming?</h3><p>Friday dinner</p>
+        <ul class="rows">{(['tom', 'josh', 'priya'] as const).map((w, i) => <li data-at={0.24 + i * 0.1}><img src={`/outzu/${w}.webp`} alt="" /><b>{who[w]}</b><i class="tick"></i></li>)}</ul>
+        <div class="card navy" data-at=".56"><small>RESTAURANT</small><strong>Friday dinner</strong><span>3 time options · 3 places</span><div class="faces">{all.map((w) => <img src={`/outzu/${w}.webp`} alt="" />)}</div></div>
+        <div class="go" data-at=".6"><span>Send invites</span><span>Sent</span></div>
+      </div>
+      <div class="scr" data-s="vote"><header>Vote</header>
+        <div class="note" data-at=".16"><img src="/outzu/sara.webp" alt="" /><span><b>Sara invited you</b>Friday dinner. Pick a place and a time.</span></div>
+        <h3>Where should we go?</h3>
+        <ul class="race">{[['Tandoor House', 'Indian · 0.6 miles', ['tom', 'priya', 'josh'], 1], ['Koto Ramen', 'Ramen · 0.4 miles', ['sara'], 0.34], ['Pane e Vino', 'Italian · 0.9 miles', [], 0.04]].map(([n, k, v, w]) => <li style={`--w:${w}`} data-win={w === 1 ? '' : undefined}><b>{n}</b><small>{k}</small><span class="faces">{(v as Who[]).map((x, i) => <img src={`/outzu/${x}.webp`} alt="" data-at={w === 1 ? 0.28 + i * 0.12 : 0.34} />)}</span></li>)}</ul>
+        <h4>What time?</h4><div class="chips"><span>7:00</span><span data-at=".5" class="pick">7:30</span><span>8:00</span></div>
+        <div class="slide" data-at=".68"><i></i><span>Slide to lock</span><span>Locked: Friday, 7:30</span></div>
+      </div>
+      <div class="scr" data-s="way"><header>Party day</header><div class="card navy mid"><small>TANDOOR HOUSE</small><strong class="big"><span data-count="25,0,.12,.62">25</span> min</strong><span>until it starts</span></div>
+        <h4>Who’s where</h4><ul class="rows where">{([['priya', 'Walking', 0.42], ['sara', 'On the train', 0.48], ['josh', 'In a taxi', 0.55], ['tom', 'Running late, on the bus', 0.62]] as const).map(([w, t, a]) => <li data-at={a}><img src={`/outzu/${w}.webp`} alt="" /><b>{who[w]}<small>{t}</small><small>At the table</small></b><i class="tick"></i></li>)}</ul>
+      </div>
+      <div class="scr" data-s="table"><header>Split the bill</header><div class="card navy"><small>SARA’S SHARE SO FAR</small><strong class="big">£<span data-count="0,7,.2,.22;7,8,.29,.31;8,16,.7,.72;16,17.6,.8,.86" data-dp="2">{share("sara").toFixed(2)}</span></strong><span data-at=".8">Service added</span></div>
+        <h4>What did you have?</h4><ul class="rows items">{[...dishes].sort((a, b) => a.on - b.on).map((d) => <li data-at={d.on}><b>{d.name}<small>{d.by.length > 1 ? `Split ${d.by.length} ways, ${gbp(d.price / d.by.length)} each` : `${who[d.by[0]]} had this`}</small></b><em>{gbp(d.price)}</em></li>)}</ul>
+      </div>
+      <div class="scr" data-s="bill"><header>Settle up</header><div class="card navy"><small>SARA PAID THE RESTAURANT</small><strong class="big">{gbp(food + service)}</strong><span>£<span data-count={`0,${share('tom').toFixed(2)},.62,.65;${share('tom').toFixed(2)},${(share('tom') + share('josh')).toFixed(2)},.7,.73;${(share('tom') + share('josh')).toFixed(2)},${(share('tom') + share('josh') + share('priya')).toFixed(2)},.78,.81`} data-dp="2">{(food + service - share("sara")).toFixed(2)}</span> paid back</span></div>
+        <ul class="rows pay">{(['tom', 'josh', 'priya'] as const).map((w, i) => <li data-at={0.62 + i * 0.08}><img src={`/outzu/${w}.webp`} alt="" /><b>{who[w]}<small>owes Sara {gbp(share(w))}</small></b><span class="tag"><span>Waiting</span><span>Paid</span></span></li>)}</ul>
+        <div class="done" data-at=".86">All settled</div>
+      </div>
+      <div class="scr" data-s="home"><header>Get home safe<i class="sos">SOS</i></header><h3>Share your trip home</h3>
+        <svg class="walk" viewBox="0 0 288 190" fill="none"><rect width="288" height="190" rx="18" fill="#e6eee2" /><path stroke="#d2dfcd" stroke-width="7" d="M0 62H288M0 132H288M70 0V190M172 0V190M238 0V190" /><path class="path" stroke="#1b1640" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11" d="M26 158 C80 160 78 96 130 92 S196 108 246 38" /><g class="nest"><circle cx="246" cy="38" r="19" fill="#1b1640" /><path stroke="#fff" stroke-width="3" stroke-linejoin="round" d="M237 39l9-8 9 8v8h-18z" /></g><g class="me"><circle r="17" fill="#ff5a3c33" /><circle r="9" fill="#ff5a3c" stroke="#fff" stroke-width="3" /></g></svg>
+        <p class="live"><i></i>Tom, Josh and Priya can see your trip</p><div class="go green" data-at=".4"><span>I’m home safe</span><span>You’re home</span></div>
+      </div>
+      <div class="scr" data-s="any"><header>New plan</header><h3>What are you planning?</h3><ul class="rows types">{types.map(([t, n, c], i) => <li style={`--i:${i}`}><i style={`background:${c}`}>{t}</i><b>{n}</b></li>)}</ul></div>
+    </div></div>
+  </div></section>
+
+  {kinds.slice(1).map((k) => <section id={k.id} class="band" data-n="dark">
+    <div class="pano"><img src={`/outzu/${k.photo}-1800.webp`} srcset={`/outzu/${k.photo}-960.webp 960w, /outzu/${k.photo}-1800.webp 1800w`} sizes="(max-width: 860px) 960px, 1800px" width="1800" height="1200" alt={k.alt} loading="lazy" decoding="async" style={`--f:${k.focus}%`} /></div>
+    <div class="words"><h2><span class="ln"><span>{k.title}</span></span></h2><p>{k.text}</p></div>
+    <div class="case" aria-hidden="true">
+      {k.id === 'cinema' && <div class="scr" data-s="cinema"><header>Tickets</header><h3>The Long Way Back</h3><p>Thursday, 8:15 PM · Screen 3</p><div class="curve"></div><div class="seats">{Array.from({ length: 40 }, (_, i) => <i class:list={[i >= 19 && i <= 22 && 'ours', (i * 7) % 5 === 0 && 'gone']} style={`--i:${i - 19}`}></i>)}</div><div class="card navy"><small>SARA IS BOOKING FOR EVERYONE</small><strong>4 seats, row C</strong><span>Friends pay her back in the plan</span></div></div>}
+      {k.id === 'home2' && <div class="scr" data-s="home2"><header>Games night</header><h3>At Josh’s place</h3><div class="note in"><i class="tick"></i><span><b>You’re in</b>Now you can see the full address.</span></div><h4>Who brings what</h4><ul class="rows">{([['tom', 'Crisps and dips'], ['priya', 'Ice'], ['sara', 'The speaker']] as const).map(([w, t], i) => <li style={`--i:${i}`}><img src={`/outzu/${w}.webp`} alt="" /><b>{t}<small>{who[w]}</small></b><i class="tick"></i></li>)}</ul><div class="go"><span>I’ll bring dessert</span></div></div>}
+      {k.id === 'pub' && <div class="scr" data-s="pub"><header>Rounds</header><h3>Who’s getting this one?</h3><div class="turns"><svg viewBox="0 0 220 220" fill="none"><circle cx="110" cy="110" r="78" stroke="#f1dfc9" stroke-width="16" /><circle class="turn" cx="110" cy="110" r="78" stroke="#ffb52e" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="16 84" /></svg>{all.map((w, i) => <img src={`/outzu/${w}.webp`} alt="" style={`--a:${i * 90}deg`} />)}<b>Tom’s<br />round</b></div><ul class="rows"><li><b>2 pints of ale<small>Josh and Tom</small></b></li><li><b>2 white wines<small>Sara and Priya</small></b></li></ul></div>}
+      {k.id === 'kitty' && <div class="scr" data-s="kitty"><header>The kitty</header><div class="card navy mid"><small>IN THE KITTY</small><strong class="big">£80.00</strong><span>4 people, £20.00 each</span></div><ul class="rows">{all.map((w, i) => <li style={`--i:${i}`}><img src={`/outzu/${w}.webp`} alt="" /><b>{who[w]}<small>{w === 'priya' ? 'Holds the kitty' : 'Put in £20.00'}</small></b><i class="tick"></i></li>)}</ul><div class="card"><b>£12.00 left at the end</b><span>£3.00 back to each friend</span></div></div>}
+      {k.id === 'trip' && <div class="scr" data-s="trip"><header>Shared costs</header><h3>Weekend by the sea</h3><ul class="rows">{([['sara', 'The flat', '£240.00'], ['josh', 'Groceries', '£42.00'], ['tom', 'Taxi', '£18.00']] as const).map(([w, t, p], i) => <li style={`--i:${i}`}><img src={`/outzu/${w}.webp`} alt="" /><b>{t}<small>{who[w]} paid</small></b><em>{p}</em></li>)}</ul><div class="card navy"><small>THE WHOLE TRIP</small><strong class="big">£300.00</strong><span>£75.00 each, settled once</span></div></div>}
+      {k.id === 'own' && <div class="scr" data-s="own"><header>New plan</header><h3>Give it a name</h3><div class="type"><b>Bowling</b></div><div class="chips"><span>Karaoke</span><span>Day by the sea</span><span>Picnic</span><span>Football</span></div><div class="card navy"><small>YOUR OWN PLAN</small><strong>Bowling</strong><span>Saturday, 6:00 PM</span><div class="faces">{all.map((w) => <img src={`/outzu/${w}.webp`} alt="" />)}</div></div><div class="go"><span>Send invites</span></div></div>}
+    </div>
+  </section>)}
+
+  <section class="last" data-n="dark">
+    <h2><span>Plan it.</span> <span>Eat it.</span> <span>Split it.</span> <span>Get home safe.</span></h2>
+    <div class="soon"><p>Outzu is coming soon to the App Store and Google Play. Planning, splitting the bill and Get home safe are free.</p>
+      <div class="acts"><a class="btn" href="https://outzu.com" target="_blank" rel="noopener">Visit Outzu <NewTab /></a><a class="btn ghost" href="/brands">See all our brands</a></div></div>
+    <img class="lo" src="/brand/logos/outzu.svg" width="274" height="96" alt="Outzu" loading="lazy" />
+  </section>
+</div>
+</Base>
+<script>import '../../scripts/outzu';</script>

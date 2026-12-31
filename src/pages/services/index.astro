@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
+import Doors from '../../components/Doors.astro';
+import { services } from '../../data/site';
 import ServiceList from '../../components/ServiceList.astro';
 import BrandStrip from '../../components/BrandStrip.astro';
 import Points from '../../components/Points.astro';
@@ -14,7 +16,9 @@ const steps: [string, string][] = [
 ];
 ---
 <Base title="Our Services | Platform Development & E-commerce Solutions" description="What Arri Tech Ltd does: platform development, e-commerce, UX/UI and brand identity, app-based booking systems, and platform management.">
-  <PageHead title="Our services" intro="The skills we use to build and run our own platforms." />
+  <PageHead title="Our services" intro="The skills we use to build and run our own platforms.">
+    <Doors photos={services.map((s) => ({ src: `/services/${s.photo}-700.webp`, at: `${s.focus}% 40%` }))} />
+  </PageHead>
   <section class="body"><h2 class="sr-only">Services</h2><ServiceList /></section>
   <section class="body split"><h2>We build it. Then we run it.</h2><p class="lead">Many companies hand a platform over when it is finished. We keep going, with the same team, for every brand we own.</p></section>
   <section class="body tight"><h2 class="sr-only">How we work</h2><Points items={steps} numbered /></section>

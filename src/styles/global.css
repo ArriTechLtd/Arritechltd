@@ -1,6 +1,8 @@
 @import '@fontsource-variable/geist';
+@import '@fontsource-variable/mona-sans/wdth.css';
 @import 'tailwindcss';
 @import './glow.css' layer(components);
+@import './home.css' layer(components);
 
 @theme {
   --color-brand-primary: #f06a2f;

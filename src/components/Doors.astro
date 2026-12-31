@@ -1,0 +1,6 @@
+---
+/** A row of photo doors, as in the opening of the home page. Decoration only. */
+interface Props { photos: { src: string; at?: string }[] }
+const { photos } = Astro.props;
+---
+<div class="gates" aria-hidden="true">{photos.map(({ src, at = '50% 35%' }) => <span><img src={src} alt="" decoding="async" style={`object-position:${at}`} /></span>)}</div>
